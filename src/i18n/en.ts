@@ -1203,7 +1203,7 @@ export const en: Dictionary = {
       oneSpinMore: "One spin more",
       upgrades: "Upgrades",
       noteOf: (name) => `Note about ${name}`,
-      notePlaceholder: "Note (optional): epic comeback, slipstream on the last corner…",
+      notePlaceholder: "Private note (only you see it): epic comeback, slipstream on the last corner…",
       noUpgrades: "There are no upgrades in the catalogue. Add them in Admin › Upgrades to record which ones each driver uses.",
       save: "Save results",
       allPositions: "Enter every driver's position.",

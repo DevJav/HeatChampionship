@@ -255,7 +255,7 @@ async function RaceView({ params }: { params: Promise<{ id: string }> }) {
   const admin = isAdmin(await getCurrentUser());
   const race = await getRace(id, { includeDraft: admin });
   if (!race) notFound();
-  const results = race.status === "FINISHED" ? await getRaceResults(race.id) : [];
+  const results = race.status === "FINISHED" ? await getRaceResults(race.id, { withNotes: admin }) : [];
 
   return (
     <div className="flex flex-col gap-8">

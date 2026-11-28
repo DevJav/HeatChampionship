@@ -6,6 +6,14 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.17.1] - 2026-11-29
+
+### Cambios
+- Las **notas** de cada piloto en los resultados de una carrera ahora solo las ve el organizador: ya no salen en la clasificación ni en los artículos.
+
+### Arreglos
+- Corregir los resultados de una carrera ya terminada ya no borra las **radios** de los pilotos ni vuelve a empezar la votación del Piloto del Día.
+
 ## [1.17.0] - 2026-11-26
 
 ### Nuevo
@@ -243,7 +251,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/DevJav/HeatChampionship/compare/v1.15.2...v1.16.0
 [1.15.2]: https://github.com/DevJav/HeatChampionship/compare/v1.15.1...v1.15.2

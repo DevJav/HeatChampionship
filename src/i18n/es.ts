@@ -1232,7 +1232,7 @@ export const es = {
       oneSpinMore: "Un trompo más",
       upgrades: "Mejoras",
       noteOf: (name: string) => `Nota sobre ${name}`,
-      notePlaceholder: "Nota (opcional): remontada épica, rebufo en la última curva…",
+      notePlaceholder: "Nota privada (solo la ves tú): remontada épica, rebufo en la última curva…",
       noUpgrades: "No hay mejoras en el catálogo. Añádelas en Administración › Mejoras para registrar cuáles usa cada piloto.",
       save: "Guardar resultados",
       allPositions: "Indica la posición de todos los pilotos.",

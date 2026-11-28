@@ -33,7 +33,7 @@ export async function getDossierInput(raceId: string): Promise<DossierInput | nu
   const now = new Date();
 
   const [results, stats, saved, standings, laterRaces, { unlocks }, votes, predictions] = await Promise.all([
-    finished ? getRaceResults(race.id) : Promise.resolve([]),
+    finished ? getRaceResults(race.id, { withNotes: true }) : Promise.resolve([]),
     getStatsData(),
     getRaceLog(race.id),
     // After this race when it's finished, before it otherwise

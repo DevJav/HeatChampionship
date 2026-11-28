@@ -12,14 +12,18 @@ const resultInclude = {
 
 export type RaceResultDetail = Prisma.RaceResultGetPayload<{ include: typeof resultInclude }>;
 
-/** Results of a race in finishing order. */
-export async function getRaceResults(raceId: string) {
+/**
+ * Results of a race in finishing order. The organiser's notes on each driver are
+ * private: they're only loaded with `withNotes` (for admins), never sent to anyone else.
+ */
+export async function getRaceResults(raceId: string, { withNotes = false }: { withNotes?: boolean } = {}) {
   await connection();
-  return db.raceResult.findMany({
+  const results = await db.raceResult.findMany({
     where: { raceId },
     include: resultInclude,
     orderBy: { position: "asc" },
   });
+  return withNotes ? results : results.map((result) => ({ ...result, notes: null }));
 }
 
 export async function getRacePhotos(raceId: string) {

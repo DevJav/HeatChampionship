@@ -6,6 +6,14 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-11-29
+
+### Changed
+- Each driver's **notes** in a race's results are now private to the organiser: they no longer appear in the results table or in articles.
+
+### Fixed
+- Correcting a finished race's results no longer wipes the drivers' **team radio** messages, and no longer restarts the Driver of the Day vote.
+
 ## [1.17.0] - 2026-11-26
 
 ### Added
@@ -243,7 +251,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/DevJav/HeatChampionship/compare/v1.15.2...v1.16.0
 [1.15.2]: https://github.com/DevJav/HeatChampionship/compare/v1.15.1...v1.15.2

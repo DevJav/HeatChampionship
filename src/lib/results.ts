@@ -8,32 +8,43 @@ import { parsePointsTable, scoreRace } from "./scoring";
 
 type Tx = Prisma.TransactionClient;
 
-/** Replace a race's results, award points and mark it finished. */
+/**
+ * Save a race's results sheet, award points and mark it finished.
+ * Rows are updated in place so a correction keeps what drivers wrote themselves
+ * (their team radio) and the original finish time (the DOTD voting window).
+ */
 export async function saveRaceResults(raceId: string, rows: ResultRow[]) {
   await db.$transaction(async (tx) => {
     const race = await tx.race.findUniqueOrThrow({
       where: { id: raceId },
-      select: { season: { select: { pointsTable: true } } },
+      select: { status: true, finalizedAt: true, season: { select: { pointsTable: true } } },
     });
     const points = scoreRace(rows, parsePointsTable(race.season.pointsTable));
 
-    await tx.raceResult.deleteMany({ where: { raceId } });
+    // Drivers taken off the sheet lose their row
+    await tx.raceResult.deleteMany({ where: { raceId, userId: { notIn: rows.map((row) => row.userId) } } });
     for (const row of rows) {
-      await tx.raceResult.create({
-        data: {
-          raceId,
-          userId: row.userId,
-          position: row.position,
-          spins: row.spins,
-          startPosition: row.startPosition,
-          carColorId: row.carColorId,
-          notes: row.notes,
-          points: points.get(row.userId) ?? 0,
-          upgrades: { create: row.upgradeIds.map((upgradeId) => ({ upgradeId })) },
-        },
+      const sheet = {
+        position: row.position,
+        spins: row.spins,
+        startPosition: row.startPosition,
+        carColorId: row.carColorId,
+        notes: row.notes,
+        points: points.get(row.userId) ?? 0,
+      };
+      const result = await tx.raceResult.upsert({
+        where: { raceId_userId: { raceId, userId: row.userId } },
+        create: { raceId, userId: row.userId, ...sheet },
+        update: sheet,
+        select: { id: true },
+      });
+      await tx.resultUpgrade.deleteMany({ where: { resultId: result.id } });
+      await tx.resultUpgrade.createMany({
+        data: row.upgradeIds.map((upgradeId) => ({ resultId: result.id, upgradeId })),
       });
     }
-    await tx.race.update({ where: { id: raceId }, data: { status: "FINISHED", finalizedAt: new Date() } });
+    const finalizedAt = race.status === "FINISHED" && race.finalizedAt ? race.finalizedAt : new Date();
+    await tx.race.update({ where: { id: raceId }, data: { status: "FINISHED", finalizedAt } });
     await logResultsPublished(tx, raceId);
   });
 }

@@ -6,6 +6,19 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-11-29
+
+### Added
+- Four new **achievements**: **Make way** (win gaining more than 4 places), **He Who Must Not Be Named** (win without appearing in a single prediction), **Eternal runner-up** (3 second places) and **One, two, three, roll again** (stand on all three podium steps).
+- Ten new **season achievements**, handed out when each season ends: **Spin doctor** (most spins), **No indicator** (most overtakes), **Size matters** (longest move in a single round), **Total domination** (most rounds in the lead, and champion), **The hare** (most rounds in the lead without winning the title), **Crowd idol** (Driver of the Day most often, no ties), **The Favourite** (picked most often in the predictions), **Snail** (fewest spaces per round), **Nemesis** (the pair that swapped places most often) and **The Civil Servant** (the steadiest finisher). Overtakes, moves, rounds in the lead, Snail and Nemesis come from races logged round by round.
+- **Hidden achievements** are here: they don't show on your profile until you earn them, only how many are left to discover. **Veteran**, **Legend** and **From the back** become secrets, plus two new ones we're not telling you about.
+
+### Changed
+- **Podium regular** now takes 3 podiums in a row instead of 5.
+- On your profile, achievements are split into **Race achievements** and **Season achievements** (the ones handed out when each season ends, like **Oracle** or **Slipstream king**).
+- Achievements are now listed by theme: first steps together, ways to win together, the podium, mishaps...
+- Goodbye to the **Wire to wire** achievement for leading every round: in Heat it's impossible. The one for winning from pole is still there.
+
 ## [1.17.1] - 2026-11-29
 
 ### Changed
@@ -251,7 +264,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/DevJav/HeatChampionship/compare/v1.15.2...v1.16.0

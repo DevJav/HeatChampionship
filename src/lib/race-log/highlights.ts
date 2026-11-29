@@ -1,5 +1,5 @@
 import type { TrackLayout } from "./layout";
-import { rankHistory } from "./insights";
+import { driverInsights, rankHistory } from "./insights";
 import { classification, isFinished, type LoggedRound } from "./rounds";
 
 /**
@@ -97,6 +97,15 @@ export type RaceHighlights = {
   lastGasp: boolean;
   /** Slipstreams per car */
   slipstreams: Record<string, number>;
+  /** Cars passed per car */
+  overtakes: Record<string, number>;
+  /** Longest single-round move per car, in spaces */
+  bestMove: Record<string, number>;
+  /** Rounds ended in the lead per car */
+  roundsLed: Record<string, number>;
+  /** Spaces moved and rounds raced per car, for season averages */
+  spacesMoved: Record<string, number>;
+  roundsRaced: Record<string, number>;
   duels: PairDuel[];
 };
 
@@ -106,7 +115,18 @@ export function raceHighlights(layout: TrackLayout, rounds: LoggedRound[]): Race
     for (const [id, flags] of Object.entries(round.flags)) if (flags.slipstream) slipstreams[id] = (slipstreams[id] ?? 0) + 1;
   }
   const duels = pairDuels(layout, rounds);
-  if (!isComplete(layout, rounds)) return { winner: null, wireToWire: false, lastGasp: false, slipstreams, duels };
+  const insights = driverInsights(layout, rounds);
+  const per = (value: (i: (typeof insights)[number]) => number) => Object.fromEntries(insights.map((i) => [i.id, value(i)]));
+  const counts = {
+    slipstreams,
+    overtakes: per((i) => i.overtakes),
+    bestMove: per((i) => i.bestMove),
+    roundsLed: per((i) => i.roundsLed),
+    spacesMoved: per((i) => i.averageMove * i.roundsRaced),
+    roundsRaced: per((i) => i.roundsRaced),
+    duels,
+  };
+  if (!isComplete(layout, rounds)) return { winner: null, wireToWire: false, lastGasp: false, ...counts };
 
   const ranks = rankHistory(layout, rounds);
   const winner = classification(layout, rounds)[0];
@@ -115,7 +135,6 @@ export function raceHighlights(layout: TrackLayout, rounds: LoggedRound[]): Race
     winner,
     wireToWire: ranks.slice(1).every((round) => round[winner] === 1),
     lastGasp: crossedAt >= 2 && ranks[crossedAt - 1][winner] > 1,
-    slipstreams,
-    duels,
+    ...counts,
   };
 }

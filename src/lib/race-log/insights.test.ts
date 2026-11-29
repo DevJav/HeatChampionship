@@ -22,7 +22,7 @@ describe("rankHistory", () => {
 describe("driverInsights", () => {
   it("counts passes, flags, moves and rounds led", () => {
     const [a, b] = driverInsights(usa, rounds);
-    expect(a).toEqual({ id: "a", overtakes: 1, slipstreams: 0, spins: 0, averageMove: 10.5, bestMove: 12, roundsLed: 1 });
-    expect(b).toEqual({ id: "b", overtakes: 1, slipstreams: 1, spins: 1, averageMove: 6, bestMove: 11, roundsLed: 1 });
+    expect(a).toEqual({ id: "a", overtakes: 1, slipstreams: 0, spins: 0, averageMove: 10.5, bestMove: 12, roundsLed: 1, roundsRaced: 2 });
+    expect(b).toEqual({ id: "b", overtakes: 1, slipstreams: 1, spins: 1, averageMove: 6, bestMove: 11, roundsLed: 1, roundsRaced: 2 });
   });
 });

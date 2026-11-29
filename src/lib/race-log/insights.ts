@@ -19,6 +19,8 @@ export type DriverInsight = {
   averageMove: number;
   bestMove: number;
   roundsLed: number;
+  /** Rounds moved while racing (the finishing one included) */
+  roundsRaced: number;
 };
 
 export function driverInsights(layout: TrackLayout, rounds: LoggedRound[]): DriverInsight[] {
@@ -27,7 +29,7 @@ export function driverInsights(layout: TrackLayout, rounds: LoggedRound[]): Driv
   const finishedAt = new Map<string, number>();
 
   const stats = new Map(
-    ids.map((id) => [id, { id, overtakes: 0, slipstreams: 0, spins: 0, averageMove: 0, bestMove: 0, roundsLed: 0 }]),
+    ids.map((id) => [id, { id, overtakes: 0, slipstreams: 0, spins: 0, averageMove: 0, bestMove: 0, roundsLed: 0, roundsRaced: 0 }]),
   );
   const moved = new Map(ids.map((id) => [id, [] as number[]]));
 
@@ -59,6 +61,7 @@ export function driverInsights(layout: TrackLayout, rounds: LoggedRound[]): Driv
     const s = stats.get(id)!;
     s.averageMove = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
     s.bestMove = list.length ? Math.max(...list) : 0;
+    s.roundsRaced = list.length;
   }
   return [...stats.values()];
 }

@@ -42,7 +42,7 @@ describe("seasonWrapped", () => {
     race([r("leo", 1, 1), r("ana", 2, 3, { carColor: red, spins: 1 }), r("eva", 3, 2)], "italia"),
     race([r("ana", 1, 3, { carColor: red }), r("leo", 2, 1), r("eva", 3, 2)], "usa", { driverOfTheDay: ["ana"] }),
     race([r("leo", 1, 2), r("eva", 2, 1), r("ana", 3, 3, { carColor: blue })], "italia", {
-      highlights: { winner: "leo", wireToWire: false, lastGasp: false, slipstreams: { ana: 4 }, duels: [] },
+      highlights: { winner: "leo", wireToWire: false, lastGasp: false, slipstreams: { ana: 4 }, overtakes: {}, bestMove: {}, roundsLed: {}, spacesMoved: {}, roundsRaced: {}, duels: [] },
       predictions: [{ userId: "ana", picks: ["leo", "eva", "ana"] }],
     }),
   ];

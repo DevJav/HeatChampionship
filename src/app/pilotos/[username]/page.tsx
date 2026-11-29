@@ -19,7 +19,7 @@ import { CarColorChip } from "@/components/domain/CarColorChip";
 import { AvatarViewer } from "@/components/players/AvatarViewer";
 import { FormStrip } from "@/components/players/FormStrip";
 import { RaceHistory } from "@/components/players/RaceHistory";
-import { AchievementBadge } from "@/components/achievements/AchievementBadge";
+import { AchievementsCard } from "@/components/achievements/AchievementsCard";
 import { TrophyChips } from "@/components/achievements/TrophyChips";
 import { awardsFor } from "@/lib/achievements";
 import { getAchievements } from "@/lib/data/achievements";
@@ -29,7 +29,7 @@ import { getSeasonStandings } from "@/lib/data/standings";
 import { accentTokens } from "@/lib/colors";
 import { formatDecimal, formatSigned } from "@/lib/format";
 import { summarizePlayer } from "@/lib/player-stats";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, isAdmin } from "@/lib/session";
 import { t } from "@/i18n";
 
 export const metadata: Metadata = { title: t.drivers.fallbackTitle };
@@ -45,9 +45,10 @@ async function ProfileView({ params }: { params: PageProps<"/pilotos/[username]"
   if (!player) notFound();
   const awards = awardsFor(player.id, unlocks);
   const badges = awards.filter((a) => !a.achievement.trophy);
-  const earned = badges.filter((a) => a.unlocks.length > 0);
-  const locked = badges.filter((a) => a.unlocks.length === 0);
-  const earnedBadges = earned.length;
+  const raceBadges = badges.filter((a) => !a.achievement.season);
+  const seasonBadges = badges.filter((a) => a.achievement.season);
+  // The organiser may peek at the hidden ones
+  const admin = isAdmin(viewer);
 
   const summary = summarizePlayer(toPlayerResults(player.results));
   const standings = season ? await getSeasonStandings(season.id) : null;
@@ -121,37 +122,18 @@ async function ProfileView({ params }: { params: PageProps<"/pilotos/[username]"
         />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t.drivers.achievements}</CardTitle>
-          <Badge tone="bar">
-            {earnedBadges}/{badges.length}
-          </Badge>
-        </CardHeader>
-        <CardBody className="flex flex-col gap-4">
-          {earnedBadges > 0 ? (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {earned.map((award) => (
-                <AchievementBadge key={award.achievement.id} award={award} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-fg-muted">{t.drivers.noAchievements}</p>
-          )}
-          {locked.length > 0 && (
-            <details className="group">
-              <summary className="cursor-pointer text-sm font-semibold text-fg-muted hover:text-primary">
-                {t.drivers.lockedAchievements(locked.length)}
-              </summary>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {locked.map((award) => (
-                  <AchievementBadge key={award.achievement.id} award={award} />
-                ))}
-              </ul>
-            </details>
-          )}
-        </CardBody>
-      </Card>
+      <AchievementsCard
+        title={t.drivers.raceAchievements}
+        empty={t.drivers.noAchievements}
+        awards={raceBadges}
+        showSecrets={admin}
+      />
+      <AchievementsCard
+        title={t.drivers.seasonAchievements}
+        empty={t.drivers.noSeasonAchievements}
+        awards={seasonBadges}
+        showSecrets={admin}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>

@@ -6,6 +6,19 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.18.0] - 2026-11-29
+
+### Nuevo
+- Cuatro **logros** nuevos: **Abran paso** (ganar subiendo más de 4 posiciones), **El Que No Debe Ser Nombrado** (ganar sin aparecer en ninguna porra), **Eterno segundón** (3 segundos puestos) y **Un, dos, tres, tira otra vez** (pisar los tres escalones del podio).
+- Diez **logros de temporada** nuevos, que se reparten al terminar cada temporada: **El Trompetero** (más trompos), **Sin intermitente** (más adelantamientos), **Lo importante es el tamaño** (el movimiento más largo en una ronda), **Dominio total** (más rondas en cabeza y campeón), **Liebre** (más rondas en cabeza sin ganar el campeonato), **Ídolo de masas** (más veces Piloto del día, sin empates), **El Favorito** (el que más sale en las porras), **Caracol** (el que menos avanza por ronda), **Némesis** (la pareja que más veces se quitó la posición) y **El Funcionario** (el más regular). Los de adelantamientos, movimiento, rondas en cabeza, Caracol y Némesis salen de las carreras anotadas ronda a ronda.
+- Llegan los **logros ocultos**: no salen en tu perfil hasta que los consigues, solo cuántos te quedan por descubrir. **Veterano**, **Leyenda** y **Desde el fondo** pasan a ser secretos, y hay dos nuevos de los que no vamos a decir nada.
+
+### Cambios
+- **Fijo en el podio** ahora pide 3 podios seguidos en vez de 5.
+- En tu perfil, los logros se separan en **Logros de carrera** y **Logros de temporada** (los que se reparten al terminar cada temporada, como **Oráculo** o **Rey del rebufo**).
+- Los logros salen ordenados por temas: los primeros pasos juntos, las formas de ganar juntas, el podio, los percances...
+- Adiós al logro **De principio a fin** de liderar todas las rondas: en Heat es imposible. El que se gana saliendo primero sigue ahí.
+
 ## [1.17.1] - 2026-11-29
 
 ### Cambios
@@ -251,7 +264,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/DevJav/HeatChampionship/compare/v1.15.2...v1.16.0

@@ -157,7 +157,7 @@ describe("headToHead", () => {
   it("adds up place swaps from logged races, both ways", () => {
     const logged = (results: StatsResult[], swaps: number): StatsRace => ({
       ...race(results),
-      highlights: { winner: null, wireToWire: false, lastGasp: false, slipstreams: {}, duels: [{ a: "leo", b: "ana", swaps, close: 0 }] },
+      highlights: { winner: null, wireToWire: false, lastGasp: false, slipstreams: {}, overtakes: {}, bestMove: {}, roundsLed: {}, spacesMoved: {}, roundsRaced: {}, duels: [{ a: "leo", b: "ana", swaps, close: 0 }] },
     });
     const duels = headToHead([logged([r("ana", 1), r("leo", 2)], 3), logged([r("ana", 2), r("leo", 1)], 2), race([r("ana", 1), r("leo", 2)])]);
     expect(duels.get("ana")?.get("leo")?.swaps).toBe(5);

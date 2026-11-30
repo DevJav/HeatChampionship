@@ -1,3 +1,4 @@
+import { Radio } from "lucide-react";
 import Link from "next/link";
 import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { needsOutline } from "@/lib/colors";
 import { remarkInterview } from "@/lib/remark-interview";
 import { remarkMentions } from "@/lib/remark-mentions";
+import { remarkRadio } from "@/lib/remark-radio";
 import { ChequeredStrip, Table, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { t } from "@/i18n";
 
@@ -71,6 +73,34 @@ function InterviewAnswer({ speaker, block, children }: { speaker: MentionedDrive
   );
 }
 
+/**
+ * A driver's team radio line: `Radio @username: …` (see remark-radio.ts). The same
+ * broadcast caption as the race page's team radio, the line in large italics below.
+ * A quote holds several paragraphs.
+ */
+function RadioBlock({ speaker, username, block, children }: { speaker: MentionedDriver | undefined; username: string; block: boolean; children: React.ReactNode }) {
+  return (
+    <figure className="flex flex-col items-start gap-2">
+      <figcaption className="flex max-w-full items-center gap-2 surface-bar py-1 pr-2 pl-1">
+        <span aria-hidden className="h-5 w-1.5 shrink-0 ring-1 ring-white/40" style={{ background: speaker?.favoriteColor?.hex ?? "var(--fg-subtle)" }} />
+        <Radio aria-hidden className="size-3.5 shrink-0 opacity-70" />
+        <span className="sr-only">{t.radio.title}:</span>
+        {/* pr-1 keeps the italic last letter clear of the truncation edge */}
+        <span className="truncate pr-1 font-display text-sm font-bold uppercase italic">{speaker?.name ?? `@${username}`}</span>
+      </figcaption>
+      {block ? (
+        <blockquote className="flex flex-col gap-2 text-lg italic [&_p]:leading-7">{children}</blockquote>
+      ) : (
+        <p className="text-lg leading-7 italic">
+          <q>{children}</q>
+        </p>
+      )}
+    </figure>
+  );
+}
+
+const radioSpeaker = (value: unknown) => (typeof value === "string" ? value : null);
+
 /** react-markdown passes its syntax-tree `node` to every component: keep it off the DOM. */
 function withoutNode<P extends { node?: unknown }>(props: P): Omit<P, "node"> {
   const { node, ...rest } = props; // eslint-disable-line @typescript-eslint/no-unused-vars
@@ -117,6 +147,8 @@ function components(drivers: ReadonlyMap<string, MentionedDriver>): Components {
     h3: (props) => <h3 className="mt-2 text-2xl" {...withoutNode(props)} />,
     h4: (props) => <h4 className="text-xl" {...withoutNode(props)} />,
     p: ({ node, ...props }) => {
+      const radio = radioSpeaker(node?.properties?.dataRadio);
+      if (radio) return <RadioBlock speaker={drivers.get(radio)} username={radio} block={false}>{props.children}</RadioBlock>;
       const role = node?.properties?.dataInterview;
       if (role === "question") return <InterviewQuestion>{props.children}</InterviewQuestion>;
       if (role === "answer") return <InterviewAnswer speaker={speakerOf(drivers, node?.properties?.dataSpeaker)} block={false}>{props.children}</InterviewAnswer>;
@@ -157,17 +189,20 @@ function components(drivers: ReadonlyMap<string, MentionedDriver>): Components {
       <ol className="list-decimal space-y-1.5 pl-6 marker:font-display marker:font-bold marker:text-primary" {...withoutNode(props)} />
     ),
     li: (props) => <li className="pl-1 leading-7" {...withoutNode(props)} />,
-    blockquote: ({ node, ...props }) =>
-      node?.properties?.dataInterview === "answer" ? (
+    blockquote: ({ node, ...props }) => {
+      const radio = radioSpeaker(node?.properties?.dataRadio);
+      if (radio) return <RadioBlock speaker={drivers.get(radio)} username={radio} block>{props.children}</RadioBlock>;
+      return node?.properties?.dataInterview === "answer" ? (
         <InterviewAnswer speaker={speakerOf(drivers, node.properties.dataSpeaker)} block>
           {props.children}
         </InterviewAnswer>
       ) : (
-      <blockquote
-        className="flex flex-col gap-2 border-l-4 border-primary bg-surface-2/60 px-5 py-3 text-lg italic text-fg-muted"
-        {...props}
-      />
-    ),
+        <blockquote
+          className="flex flex-col gap-2 border-l-4 border-primary bg-surface-2/60 px-5 py-3 text-lg italic text-fg-muted"
+          {...props}
+        />
+      );
+    },
     hr: () => <ChequeredStrip className="my-2 text-fg/15" />,
     // Images in the middle of a sentence; ones on their own line are figures (see p)
     img: ({ alt, ...props }) => (
@@ -211,7 +246,7 @@ export function ArticleMarkdown({ text, drivers, variant = "article" }: ArticleM
   return (
     <div className={comment ? "flex flex-col gap-2 text-sm [&_p]:leading-6" : "flex flex-col gap-4 text-base"}>
       <Markdown
-        remarkPlugins={[remarkGfm, remarkInterview, [remarkMentions, { known: new Set(drivers.keys()) }]]}
+        remarkPlugins={[remarkGfm, ...(comment ? [] : [remarkRadio]), remarkInterview, [remarkMentions, { known: new Set(drivers.keys()) }]]}
         components={components(drivers)}
         {...(comment && { allowedElements: COMMENT_ELEMENTS, unwrapDisallowed: true })}
       >

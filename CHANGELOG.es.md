@@ -6,6 +6,14 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.19.0] - 2026-11-30
+
+### Nuevo
+- Las **radios del equipo** en los artículos salen ahora destacadas, con el nombre y el color del piloto, igual que en la página de la carrera.
+
+### Cambios
+- **Nuevo sistema de puntos:** puntúa toda la parrilla, 15-12-10-8-6-4-3-2-1 del primero al noveno. Las carreras ya disputadas de la temporada se recalculan con la tabla nueva.
+
 ## [1.18.0] - 2026-11-29
 
 ### Nuevo
@@ -264,7 +272,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0

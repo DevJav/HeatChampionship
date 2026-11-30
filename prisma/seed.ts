@@ -12,7 +12,7 @@ import { db } from "../src/lib/db";
 import { createUserWithPassword } from "../src/lib/users";
 import { seedContent } from "./seed-content";
 
-const DEFAULT_POINTS = [9, 6, 4, 3, 2, 1];
+const DEFAULT_POINTS = [15, 12, 10, 8, 6, 4, 3, 2, 1];
 
 const { tracks, carColors, upgrades, currentSeason } = seedContent;
 

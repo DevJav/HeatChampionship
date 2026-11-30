@@ -7,7 +7,7 @@ import { FormLayout, SelectField, TextField } from "@/components/forms/FormField
 import type { FormAction } from "@/lib/forms";
 import { t } from "@/i18n";
 
-const DEFAULT_POINTS = [9, 6, 4, 3, 2, 1];
+const DEFAULT_POINTS = [15, 12, 10, 8, 6, 4, 3, 2, 1];
 
 export function SeasonForm({ action, season }: { action: FormAction; season?: Season }) {
   const [state, formAction] = useActionState(action, {});

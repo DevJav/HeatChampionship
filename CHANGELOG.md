@@ -6,6 +6,14 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-11-30
+
+### Added
+- **Team radio** lines in articles now stand out, with the driver's name and colour, just like on the race page.
+
+### Changed
+- **New points system:** the whole grid scores, 15-12-10-8-6-4-3-2-1 from first to ninth. The season's races already run are recalculated with the new table.
+
 ## [1.18.0] - 2026-11-29
 
 ### Added
@@ -264,7 +272,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...HEAD
+[1.19.0]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/DevJav/HeatChampionship/compare/v1.16.0...v1.17.0

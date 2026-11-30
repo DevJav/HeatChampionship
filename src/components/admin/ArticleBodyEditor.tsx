@@ -14,6 +14,7 @@ import {
   ListOrdered,
   Mic,
   Quote,
+  Radio,
   Table2,
   Trophy,
 } from "lucide-react";
@@ -374,6 +375,9 @@ export function ArticleBodyEditor({ state, defaultValue, options, className }: A
           </ToolButton>
           <ToolButton label={t.admin.articles.editor.interview} onClick={() => edit((ta) => insertBlock(ta, t.admin.articles.editor.interviewTemplate))}>
             <Mic />
+          </ToolButton>
+          <ToolButton label={t.admin.articles.editor.radio} onClick={() => edit((ta) => insertBlock(ta, t.admin.articles.editor.radioTemplate))}>
+            <Radio />
           </ToolButton>
           <ToolButton
             label={t.admin.articles.editor.link}

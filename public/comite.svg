@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#0b2a5b"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <!-- Laurel branches -->
+    <path d="M30 78 C16 66 14 46 24 30" stroke-width="2.5"/>
+    <path d="M70 78 C84 66 86 46 76 30" stroke-width="2.5"/>
+  </g>
+  <g fill="#ffffff">
+    <ellipse cx="19" cy="62" rx="6" ry="2.6" transform="rotate(-60 19 62)"/>
+    <ellipse cx="17" cy="50" rx="6" ry="2.6" transform="rotate(-80 17 50)"/>
+    <ellipse cx="19" cy="38" rx="6" ry="2.6" transform="rotate(-105 19 38)"/>
+    <ellipse cx="27" cy="72" rx="6" ry="2.6" transform="rotate(-35 27 72)"/>
+    <ellipse cx="81" cy="62" rx="6" ry="2.6" transform="rotate(60 81 62)"/>
+    <ellipse cx="83" cy="50" rx="6" ry="2.6" transform="rotate(80 83 50)"/>
+    <ellipse cx="81" cy="38" rx="6" ry="2.6" transform="rotate(105 81 38)"/>
+    <ellipse cx="73" cy="72" rx="6" ry="2.6" transform="rotate(35 73 72)"/>
+    <!-- Star on top -->
+    <path d="M50 12 l2.9 6 6.6 .9 -4.8 4.6 1.2 6.5 -5.9 -3.1 -5.9 3.1 1.2 -6.5 -4.8 -4.6 6.6 -.9z"/>
+    <text x="50" y="66" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" text-anchor="middle">CO</text>
+  </g>
+  <!-- Checkered strip under the letters -->
+  <g fill="#ffffff">
+    <rect x="34" y="74" width="4" height="4"/><rect x="42" y="74" width="4" height="4"/><rect x="50" y="74" width="4" height="4"/><rect x="58" y="74" width="4" height="4"/>
+    <rect x="38" y="78" width="4" height="4"/><rect x="46" y="78" width="4" height="4"/><rect x="54" y="78" width="4" height="4"/><rect x="62" y="78" width="4" height="4"/>
+  </g>
+</svg>

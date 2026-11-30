@@ -63,9 +63,11 @@ function CommentCard({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <DriverName name={name} username={official ? null : comment.author.username} color={color} />
-            {official && <Badge tone="primary">{t.articles.commentList.official}</Badge>}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3">
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <DriverName name={name} username={official ? null : comment.author.username} color={color} />
+              {official && <Badge tone="primary">{t.articles.commentList.official}</Badge>}
+            </span>
             <a href={`#comentario-${comment.id}`} className="text-xs text-fg-subtle hover:underline">
               <time dateTime={comment.createdAt.toISOString()}>{formatDateTime(comment.createdAt)}</time>
             </a>

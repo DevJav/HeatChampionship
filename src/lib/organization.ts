@@ -4,5 +4,5 @@
  */
 export const ORGANIZATION = {
   name: "Comité Organizador",
-  image: "/mafia.png",
+  image: "/comite.svg",
 } as const;

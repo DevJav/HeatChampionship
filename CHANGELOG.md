@@ -6,6 +6,11 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.20.3] - 2026-11-30
+
+### Changed
+- The **Comité Organizador** has its own crest, and the **Official** tag and the date of every comment now line up with the name.
+
 ## [1.20.1] - 2026-11-30
 
 ### Changed
@@ -282,7 +287,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...HEAD
+[1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3
 [1.20.1]: https://github.com/DevJav/HeatChampionship/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...v1.19.0

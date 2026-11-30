@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { COMMENT_MAX } from "@/lib/articles";
 import { db } from "@/lib/db";
-import { parseForm, text, type FormState } from "@/lib/forms";
+import { checkbox, parseForm, text, type FormState } from "@/lib/forms";
 import { notifyNewComment } from "@/lib/notify";
 import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 import { t } from "@/i18n";
@@ -15,9 +15,11 @@ const commentSchema = z.object({
     .string()
     .optional()
     .transform((value) => value || null),
+  /** Admins only: post as the organization (maFIA) instead of as themselves */
+  asOrganization: checkbox(),
 });
 
-/** Any logged-in driver can comment on a published article, or reply to a comment there. */
+/** Any logged-in driver can comment on a published article, or reply to a comment there. Admins can also speak as the organization. */
 export async function addComment(articleId: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const article = await db.article.findUnique({ where: { id: articleId }, select: { status: true, slug: true } });
   if (!article || article.status !== "PUBLISHED") return { error: t.notifications.commentsClosed };
@@ -38,7 +40,13 @@ export async function addComment(articleId: string, _prev: FormState, formData: 
   }
 
   const comment = await db.articleComment.create({
-    data: { articleId, authorId: user.id, parentId, body: parsed.data.body },
+    data: {
+      articleId,
+      authorId: user.id,
+      parentId,
+      body: parsed.data.body,
+      asOrganization: isAdmin(user) && parsed.data.asOrganization,
+    },
   });
   await notifyNewComment(comment.id);
   refresh();

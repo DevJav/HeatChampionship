@@ -6,6 +6,11 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.20.0] - 2026-11-30
+
+### Nuevo
+- Llega la **maFIA**: la organización habla ahora en los comentarios con su propio nombre y logo, marcada como **Oficial**. Cuando te responde, la notificación también llega de parte de la maFIA.
+
 ## [1.19.0] - 2026-11-30
 
 ### Nuevo
@@ -272,7 +277,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/DevJav/HeatChampionship/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/DevJav/HeatChampionship/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/DevJav/HeatChampionship/compare/v1.17.0...v1.17.1

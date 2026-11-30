@@ -15,10 +15,12 @@ type CommentReplyProps = {
   parentId: string;
   /** Username of whoever is being answered, mentioned at the start of the reply */
   mention: string | null;
+  /** Admins: offer to reply as the organization */
+  asOrganization?: boolean;
 };
 
 /** "Reply" link that opens a reply box below the comment. */
-export function CommentReply({ action, drivers, parentId, mention }: CommentReplyProps) {
+export function CommentReply({ action, drivers, parentId, mention, asOrganization }: CommentReplyProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
@@ -35,6 +37,7 @@ export function CommentReply({ action, drivers, parentId, mention }: CommentRepl
         action={action}
         drivers={drivers}
         parentId={parentId}
+        asOrganization={asOrganization}
         initialText={mention ? `@${mention} ` : undefined}
         autoFocus
         onPosted={close}

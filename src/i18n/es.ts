@@ -271,6 +271,9 @@ export const es = {
       commentPlaceholder: "Escribe un comentario… Escribe @ para mencionar a alguien.",
       formattingHint: "Admite **negrita**, *cursiva* y enlaces.",
       cancel: "Cancelar",
+      /** Admins: post as the championship (see src/lib/organization.ts) */
+      asOrganization: (name: string) => `Publicar como ${name}`,
+      official: "Oficial",
     },
     interview: {
       /** Letters in the margin of an interview */

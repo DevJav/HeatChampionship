@@ -466,6 +466,8 @@ model ArticleComment {
   parentId  String?
   /// Light Markdown (bold, italics, links) with @username mentions
   body      String
+  /// Posted by an admin on behalf of the organization (maFIA): shown with its name and logo instead of the author's
+  asOrganization Boolean @default(false)
   createdAt DateTime @default(now())
 
   article       Article          @relation(fields: [articleId], references: [id], onDelete: Cascade)

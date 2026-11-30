@@ -268,6 +268,8 @@ export const en: Dictionary = {
       commentPlaceholder: "Write a comment… Type @ to mention someone.",
       formattingHint: "Supports **bold**, *italics* and links.",
       cancel: "Cancel",
+      asOrganization: (name) => `Post as ${name}`,
+      official: "Official",
     },
     interview: {
       /** Letters in the margin of an interview */

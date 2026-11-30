@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { Send } from "lucide-react";
 import { COMMENT_MAX, type MentionCandidate } from "@/lib/articles";
 import type { FormAction } from "@/lib/forms";
-import { Alert, Button, SubmitButton } from "@/components/ui";
+import { ORGANIZATION } from "@/lib/organization";
+import { Alert, Button, Checkbox, SubmitButton } from "@/components/ui";
 import { MentionTextarea } from "@/components/forms/MentionTextarea";
 import { t } from "@/i18n";
 
@@ -17,12 +18,24 @@ type CommentFormProps = {
   initialText?: string;
   /** Focus the box with the cursor at the end (reply boxes open on demand) */
   autoFocus?: boolean;
+  /** Admins: show the "Post as maFIA" switch */
+  asOrganization?: boolean;
   onPosted?: () => void;
   onCancel?: () => void;
 };
 
 /** Comment or reply box; it empties itself after posting. */
-export function CommentForm({ action, drivers, parentId, initialText, autoFocus, onPosted, onCancel }: CommentFormProps) {
+export function CommentForm({
+  action,
+  drivers,
+  parentId,
+  initialText,
+  autoFocus,
+  asOrganization,
+  onPosted,
+  onCancel,
+}: CommentFormProps) {
+  const organizationId = useId();
   const [state, formAction] = useActionState(action, {});
   const textarea = useRef<HTMLTextAreaElement>(null);
   const error = state.fieldErrors?.body;
@@ -62,7 +75,15 @@ export function CommentForm({ action, drivers, parentId, initialText, autoFocus,
         ) : (
           <p className="text-xs text-fg-subtle">{t.articles.commentList.formattingHint}</p>
         )}
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 items-center gap-1">
+          {asOrganization && (
+            <Checkbox
+              id={organizationId}
+              name="asOrganization"
+              label={t.articles.commentList.asOrganization(ORGANIZATION.name)}
+              className="mr-2 text-xs"
+            />
+          )}
           {onCancel && (
             <Button variant="ghost" size="sm" onClick={onCancel}>
               {t.articles.commentList.cancel}

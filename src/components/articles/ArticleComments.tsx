@@ -11,8 +11,9 @@ import {
 } from "@/lib/data/articles";
 import type { FormAction } from "@/lib/forms";
 import { formatDateTime } from "@/lib/format";
+import { ORGANIZATION } from "@/lib/organization";
 import { isAdmin, type CurrentUser } from "@/lib/session";
-import { Card, CardBody, ConfirmButton, Section } from "@/components/ui";
+import { Badge, Card, CardBody, ConfirmButton, Section } from "@/components/ui";
 import { DriverName } from "@/components/domain/DriverName";
 import { AvatarViewer } from "@/components/players/AvatarViewer";
 import { ArticleMarkdown } from "./ArticleMarkdown";
@@ -24,8 +25,8 @@ type ThreadContext = {
   user: CurrentUser | null;
   /** Mentioned drivers across the thread, for the chips */
   mentioned: ReadonlyMap<string, MentionedDriver>;
-  /** Logged in: the action and "@" suggestions for replying */
-  reply: { action: FormAction; drivers: MentionCandidate[] } | null;
+  /** Logged in: the action and "@" suggestions for replying; admins can also reply as the organization */
+  reply: { action: FormAction; drivers: MentionCandidate[]; asOrganization: boolean } | null;
 };
 
 function CommentCard({
@@ -42,7 +43,10 @@ function CommentCard({
   context: ThreadContext;
 }) {
   const { user, mentioned, reply } = context;
-  const color = comment.author.favoriteColor?.hex;
+  // Posted as the organization: its name and logo, no driver behind it
+  const official = comment.asOrganization;
+  const color = official ? null : comment.author.favoriteColor?.hex;
+  const name = official ? ORGANIZATION.name : comment.author.name;
   const canDelete = user != null && (user.id === comment.author.id || isAdmin(user));
 
   return (
@@ -51,11 +55,17 @@ function CommentCard({
       // Opened from a notification (#comentario-…): tint it so it's easy to spot
       className="flex scroll-mt-24 gap-3 surface-panel clip-chamfer px-4 py-3 target:bg-primary/10"
     >
-      <AvatarViewer name={comment.author.name} src={comment.author.image} color={color} className="shrink-0" />
+      <AvatarViewer
+        name={name}
+        src={official ? ORGANIZATION.image : comment.author.image}
+        color={color}
+        className="shrink-0"
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <DriverName name={comment.author.name} username={comment.author.username} color={color} />
+            <DriverName name={name} username={official ? null : comment.author.username} color={color} />
+            {official && <Badge tone="primary">{t.articles.commentList.official}</Badge>}
             <a href={`#comentario-${comment.id}`} className="text-xs text-fg-subtle hover:underline">
               <time dateTime={comment.createdAt.toISOString()}>{formatDateTime(comment.createdAt)}</time>
             </a>
@@ -81,8 +91,9 @@ function CommentCard({
             action={reply.action}
             drivers={reply.drivers}
             parentId={threadId}
-            // No need to mention yourself when answering your own comment
-            mention={comment.author.id === user?.id ? null : comment.author.username}
+            asOrganization={reply.asOrganization}
+            // No need to mention yourself when answering your own comment, nor the admin behind an official one
+            mention={official || comment.author.id === user?.id ? null : comment.author.username}
           />
         )}
       </div>
@@ -104,7 +115,8 @@ export async function ArticleComments({ article, user }: ArticleCommentsProps) {
   ]);
   const mentioned = await getMentionedDrivers(mentionedUsernames(comments.map((c) => c.body).join("\n")));
   const action = addComment.bind(null, article.id);
-  const context: ThreadContext = { user, mentioned, reply: user ? { action, drivers } : null };
+  const asOrganization = isAdmin(user);
+  const context: ThreadContext = { user, mentioned, reply: user ? { action, drivers, asOrganization } : null };
 
   const threads = comments.filter((c) => !c.parentId);
   const repliesOf = new Map<string, ArticleComment[]>();
@@ -139,7 +151,7 @@ export async function ArticleComments({ article, user }: ArticleCommentsProps) {
       )}
 
       {user ? (
-        <CommentForm action={action} drivers={drivers} />
+        <CommentForm action={action} drivers={drivers} asOrganization={asOrganization} />
       ) : (
         <Card>
           <CardBody className="text-sm text-fg-muted">

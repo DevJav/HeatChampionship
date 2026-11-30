@@ -3,6 +3,7 @@ import { announceDriverOfTheDay } from "../dotd-announce";
 import type { NotificationType } from "@/generated/prisma/client";
 import { db } from "../db";
 import { describeNotification } from "../notifications";
+import { ORGANIZATION } from "../organization";
 
 /** What the bell and the notifications page show for each notification. */
 export type NotificationItem = {
@@ -33,6 +34,8 @@ export async function getNotifications(userId: string, { limit = 15 } = {}) {
         readAt: true,
         createdAt: true,
         actor: { select: { name: true, image: true, favoriteColor: { select: { hex: true } } } },
+        // A comment posted as the organization names maFIA, not the admin who wrote it
+        comment: { select: { asOrganization: true } },
         article: { select: { slug: true, title: true } },
         race: {
           select: {
@@ -48,14 +51,19 @@ export async function getNotifications(userId: string, { limit = 15 } = {}) {
     db.notification.count({ where: { userId, readAt: null } }),
   ]);
 
-  const items: NotificationItem[] = rows.map((row) => ({
-    id: row.id,
-    type: row.type,
-    ...describeNotification({ ...row, aboutYou: row.actorId === userId }),
-    actor: row.actor && { name: row.actor.name, image: row.actor.image, color: row.actor.favoriteColor?.hex ?? null },
-    createdAt: row.createdAt,
-    read: row.readAt != null,
-  }));
+  const items: NotificationItem[] = rows.map((row) => {
+    const actor = row.comment?.asOrganization
+      ? { name: ORGANIZATION.name, image: ORGANIZATION.image, color: null }
+      : row.actor && { name: row.actor.name, image: row.actor.image, color: row.actor.favoriteColor?.hex ?? null };
+    return {
+      id: row.id,
+      type: row.type,
+      ...describeNotification({ ...row, actor, aboutYou: row.actorId === userId }),
+      actor,
+      createdAt: row.createdAt,
+      read: row.readAt != null,
+    };
+  });
   return { items, unread };
 }
 

@@ -65,6 +65,7 @@ export async function listArticleComments(articleId: string) {
       id: true,
       parentId: true,
       body: true,
+      asOrganization: true,
       createdAt: true,
       author: {
         select: { id: true, name: true, username: true, image: true, favoriteColor: { select: { hex: true } } },

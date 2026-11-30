@@ -34,7 +34,7 @@ export async function getNotifications(userId: string, { limit = 15 } = {}) {
         readAt: true,
         createdAt: true,
         actor: { select: { name: true, image: true, favoriteColor: { select: { hex: true } } } },
-        // A comment posted as the organization names maFIA, not the admin who wrote it
+        // A comment posted as the organization names the organization, not the admin who wrote it
         comment: { select: { asOrganization: true } },
         article: { select: { slug: true, title: true } },
         race: {

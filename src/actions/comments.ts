@@ -15,7 +15,7 @@ const commentSchema = z.object({
     .string()
     .optional()
     .transform((value) => value || null),
-  /** Admins only: post as the organization (maFIA) instead of as themselves */
+  /** Admins only: post as the organization instead of as themselves */
   asOrganization: checkbox(),
 });
 

@@ -18,7 +18,7 @@ type CommentFormProps = {
   initialText?: string;
   /** Focus the box with the cursor at the end (reply boxes open on demand) */
   autoFocus?: boolean;
-  /** Admins: show the "Post as maFIA" switch */
+  /** Admins: show the "Post as Comité Organizador" switch */
   asOrganization?: boolean;
   onPosted?: () => void;
   onCancel?: () => void;

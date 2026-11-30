@@ -3,6 +3,6 @@
  * instead of as themselves; those comments show this name and logo, and no driver profile.
  */
 export const ORGANIZATION = {
-  name: "maFIA",
+  name: "Comité Organizador",
   image: "/mafia.png",
 } as const;

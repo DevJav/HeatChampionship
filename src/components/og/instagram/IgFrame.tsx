@@ -62,13 +62,24 @@ function BackdropLayer({ backdrop, width, height }: { backdrop: Backdrop; width:
  * strip, sized for a post or a story. Children sit at the bottom, under an
  * optional photo or flag backdrop.
  */
-export function IgFrame({ format, backdrop, children }: { format: IgFormat; backdrop?: Backdrop | null; children: React.ReactNode }) {
+export function IgFrame({
+  format,
+  backdrop,
+  decoration,
+  children,
+}: {
+  format: IgFormat;
+  backdrop?: Backdrop | null;
+  /** Drawn over the background and under the content, in place of the backdrop and speed stripes */
+  decoration?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const { width, height, padding } = igLayout(format);
   return (
     <div style={{ display: "flex", width, height, background: BAR, position: "relative", fontFamily: "Titillium", color: "#fff" }}>
       {/* The bar's gradient is meant for a short strip: on a tall image keep it dark all the way */}
       <div style={{ display: "flex", position: "absolute", top: 0, left: 0, right: 0, bottom: 0, background: `linear-gradient(180deg, #2c2d32 0%, ${PANEL} 30%, #000 100%)` }} />
-      {backdrop ? <BackdropLayer backdrop={backdrop} width={width} height={height} /> : <SpeedStripes />}
+      {decoration ?? (backdrop ? <BackdropLayer backdrop={backdrop} width={width} height={height} /> : <SpeedStripes />)}
       <div style={{ display: "flex", position: "absolute", left: 0, top: 0, bottom: 0, width: 18, background: RED }} />
       <div
         style={{

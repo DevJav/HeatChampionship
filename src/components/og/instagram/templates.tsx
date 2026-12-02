@@ -8,7 +8,7 @@ import { getPlayerProfile, toPlayerResults } from "@/lib/data/players";
 import { largeAvatar } from "@/lib/avatars";
 import { needsOutline, readableTextOn } from "@/lib/colors";
 import { dateParts, formatRaceDate } from "@/lib/format";
-import { clip, type IgFormat, type IgParams } from "@/lib/instagram";
+import { clip, FLAG_BACKGROUND, isCustomBackground, type IgFormat, type IgParams } from "@/lib/instagram";
 import { summarizePlayer } from "@/lib/player-stats";
 import { resolveUpload } from "@/lib/uploads";
 import { t } from "@/i18n";
@@ -139,6 +139,71 @@ function rowHeight(format: IgFormat, rows: number, reserved: number) {
   return Math.max(48, Math.min(96, Math.floor(free / Math.max(rows, 1)) - 6));
 }
 
+/** Podium step colours, top to bottom, for a lit-from-above block. */
+const STEP_SHADE = ["#7a5a06", "#5f636b", "#5e3412"];
+
+/** Picture and step sizes for 1st, 2nd and 3rd. */
+const PODIUM_SIZES: Record<IgFormat, { picture: number[]; step: number[] }> = {
+  post: { picture: [230, 180, 180], step: [250, 180, 125] },
+  historia: { picture: [270, 215, 215], step: [380, 280, 200] },
+};
+
+type PodiumPlace = { id: string; place: number; name: string; color: string | null; photo: string | null; points: number };
+
+/** A real podium: 2nd, 1st and 3rd on steps of different heights, each driver standing on theirs. */
+function Podium({ format, places, width }: { format: IgFormat; places: PodiumPlace[]; width: number }) {
+  const gap = 22;
+  const column = Math.floor((width - gap * 2) / 3);
+  const { picture, step } = PODIUM_SIZES[format];
+  // Olympic order: second on the left, winner in the middle, third on the right
+  const order = [places[1], places[0], places[2]];
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", gap }}>
+      {order.map((p, i) =>
+        p ? (
+          <div key={p.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: column }}>
+            <DriverPicture name={p.name} photo={p.photo} color={p.color} size={picture[p.place - 1]} />
+            <div
+              style={{
+                ...TITLE,
+                justifyContent: "center",
+                textAlign: "center",
+                width: column,
+                marginTop: 14,
+                fontSize: fit(p.name, [[8, p.place === 1 ? 58 : 48], [12, p.place === 1 ? 48 : 40]], p.place === 1 ? 40 : 34),
+                textShadow: "0 2px 12px rgba(0,0,0,0.7)",
+              }}
+            >
+              {clip(p.name, 22)}
+            </div>
+            <div style={{ display: "flex", margin: "6px 0 12px", fontSize: p.place === 1 ? 38 : 32, fontWeight: 700, fontStyle: "italic", color: PODIUM[p.place - 1] }}>{text.points(p.points)}</div>
+            {/* The step: a lighter top face, then the block, darker towards the floor */}
+            <div style={{ display: "flex", flexDirection: "column", width: column }}>
+              <div style={{ display: "flex", height: 16, background: "rgba(255,255,255,0.55)", transform: "skewX(-12deg)" }} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: column,
+                  height: step[p.place - 1],
+                  background: `linear-gradient(180deg, ${PODIUM[p.place - 1]} 0%, ${STEP_SHADE[p.place - 1]} 100%)`,
+                  borderLeft: "1px solid rgba(255,255,255,0.35)",
+                  borderRight: "1px solid rgba(0,0,0,0.4)",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "center", width: column, paddingRight: p.place === 1 ? 36 : 8 /* the italic "1" sits right of its slot */, textAlign: "center", fontSize: Math.min(150, Math.round(step[p.place - 1] * 0.62)), fontWeight: 700, fontStyle: "italic", lineHeight: 1, color: p.place < 3 ? "#111" : "#fff" }}>{p.place}</div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div key={`empty-${i}`} style={{ display: "flex", width: column }} />
+        ),
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Templates
 // ---------------------------------------------------------------------------
@@ -210,8 +275,17 @@ async function nextRace({ formato, carrera }: IgParams): Promise<IgImage | null>
   };
 }
 
+/** The podium's background photo: the one picked (a race photo or an uploaded image), else the race's first photo; null for the flag. */
+async function podiumBackdrop(raceId: string, fondo: string | undefined, width: number, height: number) {
+  if (fondo === FLAG_BACKGROUND) return null;
+  if (isCustomBackground(fondo)) return backdrop("photo", await uploadDataUri(fondo, width, height));
+  const photos = await getRacePhotos(raceId);
+  const picked = photos.find((p) => p.id === fondo) ?? photos[0];
+  return backdrop("photo", await uploadDataUri(picked?.path, width, height));
+}
+
 async function results(params: IgParams): Promise<IgImage | null> {
-  const { formato, carrera, diapo } = params;
+  const { formato, carrera, diapo, fondo } = params;
   const race = await pickRace(carrera, getLastFinishedRace);
   if (!race) return null;
   const rows = await getRaceResults(race.id);
@@ -251,32 +325,20 @@ async function results(params: IgParams): Promise<IgImage | null> {
     };
   }
 
-  const [winner, ...rest] = rows;
-  const photo = (await getRacePhotos(race.id))[0];
   const { width, height } = igLayout(formato);
-  const picture = story ? 300 : 240;
-  const winnerPhoto = await avatarDataUri(winner.user.image, picture, picture);
+  const top3 = rows.slice(0, 3);
+  const pictures = await Promise.all(top3.map((r, i) => avatarDataUri(r.user.image, PODIUM_SIZES[formato].picture[i], PODIUM_SIZES[formato].picture[i])));
   return {
     subject: race.track.name,
     element: (
-      <IgFrame format={formato} backdrop={backdrop("photo", await uploadDataUri(photo?.path, width, Math.round(height * 0.72))) ?? backdrop("flag", flagDataUri(race.track.countryCode))}>
+      <IgFrame format={formato} backdrop={(await podiumBackdrop(race.id, fondo, width, Math.round(height * 0.72))) ?? backdrop("flag", flagDataUri(race.track.countryCode))}>
         {header}
         <Kicker>{text.results}</Kicker>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 36 }}>
-          <DriverPicture name={winner.user.name} photo={winnerPhoto} color={color(winner)} size={picture} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, flexShrink: 1 }}>
-            <div style={{ display: "flex" }}>
-              <Place place={1} size={84} />
-            </div>
-            <div style={{ ...TITLE, fontSize: fit(winner.user.name, [[10, 104], [16, 84]], 66), maxWidth: contentWidth - picture - 36 }}>{winner.user.name}</div>
-            <div style={{ display: "flex", fontSize: 40, fontWeight: 700, fontStyle: "italic", color: PODIUM[0] }}>{text.points(winner.points)}</div>
-          </div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {rest.slice(0, 2).map((r) => (
-            <TableRow key={r.id} place={r.position} name={r.user.name} color={color(r)} right={text.points(r.points)} height={84} />
-          ))}
-        </div>
+        <Podium
+          format={formato}
+          places={top3.map((r, i) => ({ id: r.id, place: i + 1, name: r.user.name, color: color(r), photo: pictures[i], points: r.points }))}
+          width={contentWidth}
+        />
         {!story && rows.length > 3 && (
           <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 30, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase", color: MUTED }}>{`${text.swipe} ›`}</div>
         )}
@@ -330,22 +392,134 @@ async function standings({ formato, carrera }: IgParams): Promise<IgImage | null
   };
 }
 
-async function driverIntro({ formato, piloto }: IgParams): Promise<IgImage | null> {
+type Stat = [label: string, value: number];
+
+/** Races, wins, podiums and points in boxes with a red top edge. */
+function StatBoxes({ stats, size = 72 }: { stats: Stat[]; size?: number }) {
+  return (
+    <div style={{ display: "flex", gap: 12 }}>
+      {stats.map(([label, value]) => (
+        <div key={label} style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexBasis: 0, padding: "14px 20px", background: "rgba(0,0,0,0.55)", borderTop: `5px solid ${RED}` }}>
+          <div style={{ display: "flex", fontSize: size, fontWeight: 700, fontStyle: "italic", lineHeight: 1 }}>{value}</div>
+          <div style={{ display: "flex", fontSize: Math.round(size * 0.36), fontWeight: 700, fontStyle: "italic", textTransform: "uppercase", color: MUTED }}>{label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The bio as a quote with a red rule. */
+function Bio({ bio, max, size = 36, width }: { bio: string; max: number; size?: number; width: number }) {
+  return (
+    <div style={{ display: "flex", fontSize: size, lineHeight: 1.3, color: MUTED, maxWidth: width, borderLeft: `6px solid ${RED}`, paddingLeft: 24 }}>
+      {`«${clip(bio.replace(/\s+/g, " "), max)}»`}
+    </div>
+  );
+}
+
+async function driverIntro({ formato, piloto, diseno, sinresultados }: IgParams): Promise<IgImage | null> {
   const driver = piloto ? await getPlayerProfile(piloto) : null;
   if (!driver) return null;
   const { width, height, story, contentWidth } = igLayout(formato);
   const color = driver.favoriteColor?.hex ?? null;
-  const photo = await avatarDataUri(driver.image, width, Math.round(height * 0.72));
   const summary = summarizePlayer(toPlayerResults(driver.results));
-  const stats: [string, number][] = [
+  // "Without results" leaves just the person: photo, name and bio
+  const showStats = !sinresultados && summary.starts > 0;
+  const stats: Stat[] = [
     [text.starts, summary.starts],
     [text.victories, summary.wins],
     [text.podiums, summary.podiums],
     [text.pointsLabel, summary.points],
   ];
+  const tags = (
+    <Tags>
+      <OgTag size={34}>{text.driver}</OgTag>
+      {!sinresultados && summary.starts === 0 && <OgTag size={34} background="#d4a017" color="#2a1f00">{text.debut}</OgTag>}
+    </Tags>
+  );
+  const handle = driver.username && <div style={{ display: "flex", fontSize: 40, fontWeight: 700, fontStyle: "italic", color: MUTED }}>@{driver.username}</div>;
+  const bestTrack = showStats && summary.bestTrack && <div style={{ display: "flex", fontSize: 32, color: MUTED }}>{text.bestTrack(summary.bestTrack.trackName)}</div>;
+  const subject = driver.username ?? driver.name;
 
+  if (diseno === "cromo") {
+    // A trading card: holographic edge, photo on top, name plate, numbers and bio inside the card
+    const edge = 12;
+    const inner = contentWidth - edge * 2;
+    const photoHeight = story ? 720 : showStats || driver.bio ? 470 : 640;
+    const photo = await avatarDataUri(driver.image, inner, photoHeight);
+    return {
+      subject,
+      element: (
+        <IgFrame format={formato}>
+          <div style={{ display: "flex", padding: edge, background: `linear-gradient(135deg, ${color ?? GREY} 0%, #ffffff 45%, ${color ?? GREY} 60%, #d4a017 100%)`, transform: "rotate(-1.5deg)" }}>
+            <div style={{ display: "flex", flexDirection: "column", width: inner, background: "#17181b" }}>
+              <div style={{ display: "flex", position: "relative", width: inner, height: photoHeight }}>
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>
+                  <img src={photo} width={inner} height={photoHeight} style={{ objectFit: "cover" }} alt="" />
+                ) : (
+                  <div style={{ display: "flex", width: inner, height: photoHeight, alignItems: "center", justifyContent: "center", background: color ?? "#2c2d32" }}>
+                    <Helmet name={driver.name} color={color} size={Math.round(photoHeight * 0.8)} />
+                  </div>
+                )}
+                <div style={{ display: "flex", position: "absolute", top: 22, left: 28 }}>{tags}</div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 24, padding: "20px 28px", background: color ?? GREY }}>
+                <div style={{ ...TITLE, fontSize: fit(driver.name, [[10, 92], [16, 76]], 60), color: color ? readableTextOn(color) : "#fff" }}>{driver.name}</div>
+              </div>
+              {(showStats || driver.bio || driver.username) && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "22px 28px 28px" }}>
+                  {handle}
+                  {showStats && <StatBoxes stats={stats} size={56} />}
+                  {driver.bio && <Bio bio={driver.bio} max={story ? 200 : showStats ? 110 : 170} size={32} width={inner - 56} />}
+                </div>
+              )}
+            </div>
+          </div>
+        </IgFrame>
+      ),
+    };
+  }
+
+  if (diseno === "color") {
+    // The driver's colour as a livery band across the image, with the photo pinned on it like a polaroid
+    const livery = color ?? RED;
+    const size = story ? 560 : showStats && driver.bio ? 400 : 470;
+    const photo = await avatarDataUri(driver.image, size, size);
+    return {
+      subject,
+      element: (
+        <IgFrame
+          format={formato}
+          decoration={
+            <div style={{ display: "flex", position: "absolute", top: 0, left: 0, width, height, overflow: "hidden" }}>
+              <div style={{ display: "flex", position: "absolute", top: Math.round(height * 0.22), left: -200, width: width + 400, height: Math.round(height * 0.24), background: livery, transform: "rotate(-14deg)" }} />
+              <div style={{ display: "flex", position: "absolute", top: Math.round(height * 0.5), left: -200, width: width + 400, height: 34, background: livery, opacity: 0.8, transform: "rotate(-14deg)" }} />
+              <div style={{ display: "flex", position: "absolute", top: Math.round(height * 0.55), left: -200, width: width + 400, height: 14, background: "#fff", opacity: 0.7, transform: "rotate(-14deg)" }} />
+            </div>
+          }
+        >
+          <div style={{ display: "flex", justifyContent: "center", width: contentWidth }}>
+            <div style={{ display: "flex", flexDirection: "column", padding: "18px 18px 70px", background: "#f4f1ea", boxShadow: "0 18px 40px rgba(0,0,0,0.55)", transform: "rotate(-4deg)" }}>
+              <DriverPicture name={driver.name} photo={photo} color={color} size={size} />
+            </div>
+          </div>
+          {tags}
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ ...TITLE, fontSize: fit(driver.name, [[10, 120], [16, 96]], 76), maxWidth: contentWidth }}>{driver.name}</div>
+            {handle}
+          </div>
+          {driver.bio && <Bio bio={driver.bio} max={story ? 220 : showStats ? 110 : 170} width={contentWidth} />}
+          {showStats && <StatBoxes stats={stats} size={story ? 72 : 56} />}
+        </IgFrame>
+      ),
+    };
+  }
+
+  // "foto": the photo fills the top of the image
+  const photo = await avatarDataUri(driver.image, width, Math.round(height * 0.72));
   return {
-    subject: driver.username ?? driver.name,
+    subject,
     element: (
       <IgFrame format={formato} backdrop={backdrop("photo", photo)}>
         {!photo && (
@@ -353,33 +527,19 @@ async function driverIntro({ formato, piloto }: IgParams): Promise<IgImage | nul
             <Helmet name={driver.name} color={color} size={story ? 460 : 340} />
           </div>
         )}
-        <Tags>
-          <OgTag size={34}>{text.driver}</OgTag>
-          {summary.starts === 0 && <OgTag size={34} background="#d4a017" color="#2a1f00">{text.debut}</OgTag>}
-        </Tags>
+        {tags}
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
           <ColorStripe color={color} height={120} />
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ ...TITLE, fontSize: fit(driver.name, [[10, 120], [16, 96]], 76), maxWidth: contentWidth - 60, textShadow: "0 2px 14px rgba(0,0,0,0.6)" }}>{driver.name}</div>
-            {driver.username && <div style={{ display: "flex", fontSize: 40, fontWeight: 700, fontStyle: "italic", color: MUTED }}>@{driver.username}</div>}
+            {handle}
           </div>
         </div>
-        {driver.bio && (
-          <div style={{ display: "flex", fontSize: 36, lineHeight: 1.3, color: MUTED, maxWidth: contentWidth, borderLeft: `6px solid ${RED}`, paddingLeft: 24 }}>
-            {`«${clip(driver.bio.replace(/\s+/g, " "), story ? 240 : 170)}»`}
-          </div>
-        )}
-        {summary.starts > 0 && (
+        {driver.bio && <Bio bio={driver.bio} max={story ? 240 : 170} width={contentWidth} />}
+        {showStats && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ display: "flex", gap: 12 }}>
-              {stats.map(([label, value]) => (
-                <div key={label} style={{ display: "flex", flexDirection: "column", flexGrow: 1, flexBasis: 0, padding: "14px 20px", background: "rgba(0,0,0,0.55)", borderTop: `5px solid ${RED}` }}>
-                  <div style={{ display: "flex", fontSize: 72, fontWeight: 700, fontStyle: "italic", lineHeight: 1 }}>{value}</div>
-                  <div style={{ display: "flex", fontSize: 26, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase", color: MUTED }}>{label}</div>
-                </div>
-              ))}
-            </div>
-            {summary.bestTrack && <div style={{ display: "flex", fontSize: 32, color: MUTED }}>{text.bestTrack(summary.bestTrack.trackName)}</div>}
+            <StatBoxes stats={stats} />
+            {bestTrack}
           </div>
         )}
       </IgFrame>

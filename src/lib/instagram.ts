@@ -22,6 +22,11 @@ export const IG_SLIDES: Record<IgTemplate, number> = {
   anuncio: 1,
 };
 
+/** Looks for the driver intro: photo filling the image, a trading card, or the driver's colour with a polaroid. */
+export const IG_DESIGNS = ["foto", "cromo", "color"] as const;
+
+export type IgDesign = (typeof IG_DESIGNS)[number];
+
 export type IgParams = {
   plantilla: IgTemplate;
   formato: IgFormat;
@@ -29,6 +34,12 @@ export type IgParams = {
   carrera?: string;
   /** Driver's username (driver intro) */
   piloto?: string;
+  /** Results: the podium's background — a race photo's id, "bandera" for the flag, or an uploaded image's stored path; empty picks the race's first photo */
+  fondo?: string;
+  /** Driver intro: which look */
+  diseno: IgDesign;
+  /** Driver intro: leave the numbers (races, wins…) out, just name, photo and bio */
+  sinresultados: boolean;
   /** 0-based slide of a carousel */
   diapo: number;
   /** Announcement */
@@ -56,6 +67,9 @@ export function parseIgParams(query: URLSearchParams): IgParams {
     formato,
     carrera: text(query.get("carrera"), 64),
     piloto: text(query.get("piloto"), 64),
+    fondo: text(query.get("fondo"), 80),
+    diseno: (IG_DESIGNS as readonly string[]).includes(query.get("diseno") ?? "") ? (query.get("diseno") as IgDesign) : "foto",
+    sinresultados: query.get("sinresultados") === "1",
     diapo: Number.isFinite(slide) ? Math.min(Math.max(slide, 0), IG_SLIDES[plantilla] - 1) : 0,
     etiqueta: text(query.get("etiqueta"), 40),
     titulo: text(query.get("titulo"), 120),
@@ -63,13 +77,21 @@ export function parseIgParams(query: URLSearchParams): IgParams {
   };
 }
 
+/** `fondo` value for the track's flag instead of a photo. */
+export const FLAG_BACKGROUND = "bandera";
+
+/** Whether `fondo` is an image uploaded from the Instagram panel ("instagram/<uuid>.webp"), as opposed to a race photo. */
+export function isCustomBackground(fondo: string | undefined): fondo is string {
+  return !!fondo && /^instagram\/[0-9a-f-]{36}\.webp$/.test(fondo);
+}
+
 /** Path of the image route for these settings; `download` makes the browser save it. */
 export function igImageUrl(params: Partial<IgParams> & Pick<IgParams, "plantilla">, { download = false } = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value != null && value !== "" && !(key === "diapo" && value === 0) && !(key === "formato" && value === "post")) {
-      query.set(key, String(value));
-    }
+    if (value == null || value === "" || value === false) continue;
+    if ((key === "diapo" && value === 0) || (key === "formato" && value === "post") || (key === "diseno" && value === "foto")) continue;
+    query.set(key, value === true ? "1" : String(value));
   }
   if (download) query.set("descargar", "1");
   return `/admin/instagram/imagen?${query}`;
@@ -84,7 +106,7 @@ export function igFileName(params: IgParams, subject?: string) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-  const parts = ["heat", params.plantilla, subject && slug(subject), params.formato === "historia" ? "historia" : null];
+  const parts = ["heat", params.plantilla, subject && slug(subject), params.diseno !== "foto" && params.plantilla === "piloto" ? params.diseno : null, params.formato === "historia" ? "historia" : null];
   if (IG_SLIDES[params.plantilla] > 1) parts.push(String(params.diapo + 1));
   return `${parts.filter(Boolean).join("-")}.png`;
 }

@@ -100,11 +100,23 @@ export async function storeAvatar(userId: string, file: File, crop: AvatarCrop |
 }
 
 /** Store an article image (banner or inline) as WebP, max 2000px. Returns the path relative to UPLOAD_DIR. */
-export async function storeArticleImage(file: File) {
+export function storeArticleImage(file: File) {
+  return storeImage("articles", file);
+}
+
+/** Store a custom background for an Instagram image (see /admin/instagram), like an article image. */
+export function storeInstagramImage(file: File) {
+  return storeImage(INSTAGRAM_DIR, file);
+}
+
+export const INSTAGRAM_DIR = "instagram";
+
+/** An image as WebP, max 2000px, under `folder`. Returns the path relative to UPLOAD_DIR. */
+async function storeImage(folder: string, file: File) {
   if (!file.type.startsWith("image/")) throw new UploadError(t.forms.uploads.notAnImage);
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError(t.forms.uploads.tooBig);
 
-  const storedPath = path.posix.join("articles", `${randomUUID()}.webp`);
+  const storedPath = path.posix.join(folder, `${randomUUID()}.webp`);
   const absolute = resolveUpload(storedPath);
   if (!absolute) throw new UploadError(t.forms.uploads.invalidPath);
   await mkdir(path.dirname(absolute), { recursive: true });

@@ -6,6 +6,13 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+### Added
+- **Instagram — driver intro:** pick a **Design** (full-page photo, trading card or the driver's colour with a polaroid) and tick **Hide results** to post just the photo, name and bio.
+- **Instagram — results:** choose the **Podium background**: any photo the drivers uploaded, the track's flag or an image of your own.
+
+### Changed
+- **Instagram — results:** the first slide is now a real podium, with second, first and third standing on steps of different heights.
+
 ## [1.22.0] - 2026-12-02
 
 ### Added

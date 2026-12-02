@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Eye } from "lucide-react";
-import { Button, Card, CardBody, EmptyState, Field, Input, Section, Select, Textarea } from "@/components/ui";
+import { Download, Eye, Flag, Upload } from "lucide-react";
+import { uploadInstagramBackground } from "@/actions/instagram";
+import { Button, Card, CardBody, Checkbox, EmptyState, Field, Input, Section, Select, Textarea } from "@/components/ui";
 import { AdminSuspense } from "@/components/admin/AdminSuspense";
 import { DownloadAllButton } from "@/components/admin/DownloadAllButton";
 import { buttonVariants } from "@/components/ui/Button";
 import { listPlayers } from "@/lib/data/players";
-import { getNextRace, listPublishedRaces } from "@/lib/data/races";
+import { getLastFinishedRace, getNextRace, listPublishedRaces } from "@/lib/data/races";
+import { getRacePhotos } from "@/lib/data/results";
 import { cn } from "@/lib/cn";
-import { IG_FORMATS, IG_SLIDES, IG_TEMPLATES, igImageUrl, parseIgParams, type IgParams, type IgTemplate } from "@/lib/instagram";
+import { FLAG_BACKGROUND, IG_DESIGNS, IG_FORMATS, IG_SLIDES, IG_TEMPLATES, igImageUrl, isCustomBackground, parseIgParams, type IgParams, type IgTemplate } from "@/lib/instagram";
 import { raceTitle } from "@/lib/races";
+import { photoUrls } from "@/lib/uploads";
 import { requireInstagram } from "@/lib/session";
 import { t } from "@/i18n";
 
@@ -47,6 +50,19 @@ async function InstagramPageContent({ searchParams }: { searchParams: PageProps<
   const drivers = players.filter((p) => p.username && (p.results.length > 0 || signedUp.has(p.id)));
   const slides = slidesFor(params, drivers.map((d) => d.username!));
   const { width, height } = IG_FORMATS[params.formato];
+  const uploadError = query.get("error");
+
+  // Results: the photos of the race shown, to pick the podium's background from
+  const resultsRaceId = params.plantilla === "resultados" ? (params.carrera ?? (await getLastFinishedRace())?.id) : undefined;
+  const racePhotos = resultsRaceId ? await getRacePhotos(resultsRaceId) : [];
+  const background =
+    params.fondo && (params.fondo === FLAG_BACKGROUND || isCustomBackground(params.fondo) || racePhotos.some((p) => p.id === params.fondo))
+      ? params.fondo
+      : (racePhotos[0]?.id ?? FLAG_BACKGROUND);
+  const backgrounds = [
+    ...(isCustomBackground(params.fondo) ? [{ value: params.fondo, thumb: `/media/${params.fondo}`, label: copy.customBackground }] : []),
+    ...racePhotos.map((photo) => ({ value: photo.id, thumb: photoUrls(photo.path).thumb, label: photo.caption ?? photo.uploadedBy?.name ?? copy.racePhoto })),
+  ];
 
   return (
     <div className="flex flex-col gap-8">
@@ -112,6 +128,23 @@ async function InstagramPageContent({ searchParams }: { searchParams: PageProps<
               </Field>
             )}
 
+            {params.plantilla === "piloto" && (
+              <>
+                <Field label={copy.design} htmlFor="ig-design">
+                  <Select id="ig-design" name="diseno" defaultValue={params.diseno}>
+                    {IG_DESIGNS.map((design) => (
+                      <option key={design} value={design}>
+                        {copy.designs[design]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <div className="flex items-end pb-2">
+                  <Checkbox id="ig-no-results" name="sinresultados" value="1" defaultChecked={params.sinresultados} label={copy.hideResults} />
+                </div>
+              </>
+            )}
+
             {params.plantilla === "anuncio" && (
               <>
                 <Field label={copy.tag} htmlFor="ig-tag">
@@ -126,12 +159,50 @@ async function InstagramPageContent({ searchParams }: { searchParams: PageProps<
               </>
             )}
 
+            {params.plantilla === "resultados" && (
+              <fieldset className="flex flex-col gap-2 sm:col-span-2">
+                <legend className="font-display text-xs font-bold uppercase tracking-wider text-fg-muted">{copy.background}</legend>
+                <p className="text-xs text-fg-muted">{copy.backgroundHint}</p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  {backgrounds.map((option) => (
+                    <label key={option.value} className="cursor-pointer" title={option.label}>
+                      <input type="radio" name="fondo" value={option.value} defaultChecked={option.value === background} className="peer sr-only" />
+                      {/* eslint-disable-next-line @next/next/no-img-element -- uploaded thumbnail */}
+                      <img src={option.thumb} alt={option.label} className="size-24 border-2 border-transparent object-cover opacity-70 peer-checked:border-primary peer-checked:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary" />
+                    </label>
+                  ))}
+                  <label className="cursor-pointer" title={copy.flagBackground}>
+                    <input type="radio" name="fondo" value={FLAG_BACKGROUND} defaultChecked={background === FLAG_BACKGROUND} className="peer sr-only" />
+                    <span className="flex size-24 flex-col items-center justify-center gap-1 border-2 border-border bg-surface-2 text-center text-xs text-fg-muted opacity-70 peer-checked:border-primary peer-checked:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+                      <Flag className="size-5" /> {copy.flagBackground}
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            )}
+
             <div className="sm:col-span-2">
               <Button type="submit">
                 <Eye /> {copy.preview}
               </Button>
             </div>
           </form>
+
+          {params.plantilla === "resultados" && (
+            <form action={uploadInstagramBackground} className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+              <input type="hidden" name="plantilla" value={params.plantilla} />
+              <input type="hidden" name="formato" value={params.formato} />
+              {params.carrera && <input type="hidden" name="carrera" value={params.carrera} />}
+              <Field label={copy.customBackground} htmlFor="ig-upload" hint={copy.customBackgroundHint} error={uploadError ?? undefined}>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Input id="ig-upload" name="imagen" type="file" accept="image/*" required className="max-w-sm" />
+                  <Button type="submit" variant="secondary">
+                    <Upload /> {copy.uploadBackground}
+                  </Button>
+                </div>
+              </Field>
+            </form>
+          )}
         </CardBody>
       </Card>
 

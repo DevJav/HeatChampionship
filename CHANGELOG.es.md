@@ -6,6 +6,13 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+### Nuevo
+- **Instagram — presentación de piloto:** elige el **Diseño** (foto a toda página, cromo o el color del piloto con una polaroid) y marca **Ocultar resultados** para publicar solo la foto, el nombre y la biografía.
+- **Instagram — resultados:** elige el **Fondo del podio**: cualquiera de las fotos que subieron los pilotos, la bandera del circuito o una imagen tuya.
+
+### Cambios
+- **Instagram — resultados:** la primera diapositiva es ahora un podio de verdad, con segundo, primero y tercero subidos a escalones de distinta altura.
+
 ## [1.22.0] - 2026-12-02
 
 ### Nuevo

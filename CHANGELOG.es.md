@@ -6,6 +6,11 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.22.0] - 2026-12-02
+
+### Nuevo
+- **Instagram de la liga:** el organizador tiene en **Administración → Instagram** plantillas con la estética de la web para publicar la próxima carrera, los resultados, la clasificación, la presentación de cada piloto y anuncios, como publicación o como historia. La cuenta la puede llevar un piloto con el nuevo rol **RR. PP.**, que entra solo en ese panel desde el megáfono de la cabecera. Si quieres salir guapo en tu presentación, sube una buena foto de perfil.
+
 ## [1.21.0] - 2026-12-02
 
 ### Nuevo
@@ -292,7 +297,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3
 [1.20.1]: https://github.com/DevJav/HeatChampionship/compare/v1.20.0...v1.20.1

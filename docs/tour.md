@@ -134,10 +134,11 @@ The organiser runs everything from **`/admin`** (shield icon in the header):
 | Section | |
 |---|---|
 | **Overview** | Open or close registration for new players. |
-| **Drivers** | Rename players, reset forgotten passwords (it can generate an easy one to read out), give or remove the admin role. |
+| **Drivers** | Rename players, reset forgotten passwords (it can generate an easy one to read out), and choose their role: driver, PR (*RR. PP.*: opens only the Instagram panel) or admin. |
 | **Races** | Create a race with its season, track, date (or just the month, with the day *to be decided*), place, seats and optional sign-up deadline. *Draft* hides it, *Sign-up open* lets players join, *Sign-up closed* stops new sign-ups. You can also add or remove drivers yourself, even when sign-up is closed. **Date poll** opens the date poll: on any of the best days, **Schedule race** creates a race on that date or moves one that's already scheduled there, and saving the race closes the poll. |
 | **News** | Write articles with a toolbar, drag-and-drop images and a live preview. |
 | **Seasons** | Seasons and their points table. Only one season can be in progress at a time. Changing the points table re-scores that season's finished races. |
 | **Tracks / Upgrades / Colours** | The catalogues: tracks (with country flag and default laps), upgrade cards and car colours. Anything already used can be deactivated but not deleted. |
+| **Instagram** | Images for the league's Instagram, in the site's style, as 4:5 posts or 9:16 stories: next race, results (a carousel: podium and full classification), standings after a race, a driver intro (one driver, or all of them as a carousel) and a free-text announcement. Pick the data, check the preview and download. Drivers with the PR role see this tab only, from the megaphone in the header, so someone else can run the account. |
 
 **Entering results** (screenshot above): after the race, open it in admin and click **Results**. For each driver pick the finishing position (everyone finishes in Heat), starting position, car, upgrade cards and number of spins, plus an optional note. Points are previewed live from the season's table. Saving awards the points, marks the race finished and notifies the drivers. You can edit or void the results later.

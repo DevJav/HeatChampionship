@@ -2,8 +2,8 @@ import * as FlagSvgs from "country-flag-icons/string/3x2";
 
 // Building blocks for next/og images (Satori): inline styles only, flex layout.
 
-const RED = "#d10500";
-const BAR = "linear-gradient(180deg, #2c2d32 0%, #111214 55%, #000 100%)";
+export const RED = "#d10500";
+export const BAR = "linear-gradient(180deg, #2c2d32 0%, #111214 55%, #000 100%)";
 
 /** The flag as an <img> data URI, or null for unknown codes. */
 export function flagDataUri(code: string | null | undefined) {
@@ -12,22 +12,23 @@ export function flagDataUri(code: string | null | undefined) {
 }
 
 /** Slanted tag, like the site's badges. */
-export function OgTag({ children, background = RED, color = "#fff" }: { children: React.ReactNode; background?: string; color?: string }) {
+export function OgTag({ children, background = RED, color = "#fff", size = 26 }: { children: React.ReactNode; background?: string; color?: string; size?: number }) {
   return (
-    <div style={{ display: "flex", background, color, padding: "6px 22px", transform: "skewX(-12deg)", fontSize: 26, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase" }}>
+    <div style={{ display: "flex", background, color, padding: `${Math.round(size * 0.23)}px ${Math.round(size * 0.85)}px`, transform: "skewX(-12deg)", fontSize: size, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase" }}>
       {children}
     </div>
   );
 }
 
-function Chequered() {
-  const squares = Array.from({ length: 100 }, (_, i) => i);
+/** Two rows of chequered squares along the bottom edge. */
+export function Chequered({ square = 12, count = 100 }: { square?: number; count?: number }) {
+  const squares = Array.from({ length: count }, (_, i) => i);
   return (
     <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 0, right: 0, bottom: 0 }}>
       {[0, 1].map((row) => (
         <div key={row} style={{ display: "flex" }}>
           {squares.map((i) => (
-            <div key={i} style={{ width: 12, height: 12, background: (i + row) % 2 ? "#e9eaed" : "#000" }} />
+            <div key={i} style={{ width: square, height: square, background: (i + row) % 2 ? "#e9eaed" : "#000" }} />
           ))}
         </div>
       ))}
@@ -35,15 +36,16 @@ function Chequered() {
   );
 }
 
-function Brand() {
+/** The site's logo: flame on a slanted red block, and the name. */
+export function Brand({ scale = 1 }: { scale?: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 54, height: 42, background: RED, transform: "skewX(-12deg)" }}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ transform: "skewX(12deg)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 14 * scale }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 54 * scale, height: 42 * scale, background: RED, transform: "skewX(-12deg)" }}>
+        <svg width={26 * scale} height={26 * scale} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ transform: "skewX(12deg)" }}>
           <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />
         </svg>
       </div>
-      <div style={{ display: "flex", fontSize: 30, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase", color: "#fff" }}>
+      <div style={{ display: "flex", fontSize: 30 * scale, fontWeight: 700, fontStyle: "italic", textTransform: "uppercase", color: "#fff" }}>
         Heat Championship
       </div>
     </div>

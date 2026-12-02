@@ -1,5 +1,6 @@
 "use server";
 
+import { toRole } from "@/lib/roles";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
@@ -56,7 +57,7 @@ export async function resetUserPassword(userId: string, _prev: FormState, formDa
 
 export async function setUserRole(userId: string, formData: FormData) {
   const admin = await requireAdmin();
-  const role = formData.get("role") === "admin" ? "admin" : "user";
+  const role = toRole(formData.get("role"));
   // Never lock yourself out of the admin
   if (userId === admin.id) return;
   await auth.api.setRole({ body: { userId, role }, headers: await headers() });

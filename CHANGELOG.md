@@ -6,6 +6,11 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-02
+
+### Added
+- **The league's Instagram:** the organiser has templates in the site's style under **Admin → Instagram** to post the next race, results, standings, an intro for each driver and announcements, as a post or a story. A driver with the new **PR** role can run the account: they get into that panel only, from the megaphone in the header. If you want to look good in your intro, upload a decent profile photo.
+
 ## [1.21.0] - 2026-12-02
 
 ### Added
@@ -292,7 +297,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3
 [1.20.1]: https://github.com/DevJav/HeatChampionship/compare/v1.20.0...v1.20.1

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar, Badge, Card, Section, Table, TBody, Td, Th, THead, Tr } from "@/components/ui";
+import { Avatar, Card, Section, Table, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { AdminSuspense } from "@/components/admin/AdminSuspense";
+import { RoleBadge } from "@/components/admin/RoleBadge";
 import { listUsers } from "@/lib/data/users";
 import { formatDate } from "@/lib/format";
 import { requireAdmin } from "@/lib/session";
@@ -41,7 +42,7 @@ async function AdminPlayersPageContent() {
                   </Link>
                 </Td>
                 <Td className="text-fg-muted max-sm:hidden">@{user.username}</Td>
-                <Td>{user.role === "admin" ? <Badge tone="primary">{t.admin.users.admin}</Badge> : <Badge>{t.admin.users.driver}</Badge>}</Td>
+                <Td><RoleBadge role={user.role} plainDriver /></Td>
                 <Td align="center">{user._count.results}</Td>
                 <Td align="right" className="text-fg-muted max-md:hidden">
                   {formatDate(user.createdAt)}

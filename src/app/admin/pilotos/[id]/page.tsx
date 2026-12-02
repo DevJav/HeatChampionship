@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldCheck, ShieldOff } from "lucide-react";
+import { UserCog } from "lucide-react";
 import { deleteUser, renameUser, resetUserPassword, setUserRole } from "@/actions/users";
-import { Avatar, Badge, Card, CardBody, CardDescription, CardHeader, CardTitle, SubmitButton } from "@/components/ui";
+import { Avatar, Card, CardBody, CardDescription, CardHeader, CardTitle, Select, SubmitButton } from "@/components/ui";
 import { AdminSuspense } from "@/components/admin/AdminSuspense";
 import { DeleteForm } from "@/components/admin/DeleteForm";
+import { RoleBadge } from "@/components/admin/RoleBadge";
 import { UserNameForm, UserPasswordForm } from "@/components/admin/UserForms";
 import { getAdminUser } from "@/lib/data/users";
 import { formatDate } from "@/lib/format";
+import { ROLES, toRole } from "@/lib/roles";
 import { requireAdmin } from "@/lib/session";
 import { t } from "@/i18n";
 
@@ -20,7 +22,6 @@ async function AdminPlayerPageContent({ params }: PageProps<"/admin/pilotos/[id]
   const user = await getAdminUser(id);
   if (!user) notFound();
   const isSelf = user.id === admin.id;
-  const isAdmin = user.role === "admin";
 
   return (
     <div className="flex flex-col gap-6">
@@ -35,7 +36,7 @@ async function AdminPlayerPageContent({ params }: PageProps<"/admin/pilotos/[id]
               </CardDescription>
             </span>
           </span>
-          {isAdmin ? <Badge tone="primary">{t.admin.users.admin}</Badge> : <Badge tone="bar">{t.admin.users.driver}</Badge>}
+          <RoleBadge role={user.role} />
         </CardHeader>
         <CardBody className="flex flex-col gap-2 text-sm text-fg-muted">
           <p>
@@ -83,11 +84,15 @@ async function AdminPlayerPageContent({ params }: PageProps<"/admin/pilotos/[id]
             {isSelf ? (
               <p className="text-sm text-fg-muted">{t.admin.users.cantDemoteSelf}</p>
             ) : (
-              <form action={setUserRole.bind(null, user.id)}>
-                <input type="hidden" name="role" value={isAdmin ? "user" : "admin"} />
-                <SubmitButton variant={isAdmin ? "secondary" : "primary"}>
-                  {isAdmin ? <ShieldOff /> : <ShieldCheck />}
-                  {isAdmin ? t.admin.users.removeAdmin : t.admin.users.makeAdmin}
+              <form action={setUserRole.bind(null, user.id)} className="flex flex-wrap items-center gap-3">
+                {/* key: show the saved role again after the page refreshes */}
+                <Select key={toRole(user.role)} name="role" defaultValue={toRole(user.role)} aria-label={t.admin.users.role_} className="w-auto min-w-40">
+                  <option value={ROLES.user}>{t.admin.users.driver}</option>
+                  <option value={ROLES.press}>{t.admin.users.press}</option>
+                  <option value={ROLES.admin}>{t.admin.users.admin}</option>
+                </Select>
+                <SubmitButton variant="secondary">
+                  <UserCog /> {t.admin.users.saveRole}
                 </SubmitButton>
               </form>
             )}

@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
+import { ROLES } from "./roles";
 
 /**
  * Current user for this request, or null. Reads cookies, so any component
@@ -19,12 +20,24 @@ export function isAdmin(user: { role?: string | null } | null) {
   return user?.role === "admin";
 }
 
+/** Who can open the Instagram panel: admins and the press officer (RR. PP.), who runs the league's account. */
+export function canUseInstagram(user: { role?: string | null } | null) {
+  return isAdmin(user) || user?.role === ROLES.press;
+}
+
 /** Redirects to the login page when nobody is logged in. */
 export async function requireUser(returnTo?: string) {
   const user = await getCurrentUser();
   if (!user) {
     redirect(returnTo ? `/entrar?volver=${encodeURIComponent(returnTo)}` : "/entrar");
   }
+  return user;
+}
+
+/** Instagram panel pages. Others get a 404, like admin pages. */
+export async function requireInstagram(returnTo?: string) {
+  const user = await requireUser(returnTo);
+  if (!canUseInstagram(user)) notFound();
   return user;
 }
 

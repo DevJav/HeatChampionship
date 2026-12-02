@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { LogIn, LogOut, Shield, UserRound } from "lucide-react";
+import { LogIn, LogOut, Megaphone, Shield, UserRound } from "lucide-react";
 import { signOut } from "@/actions/auth";
 import { Avatar, Button, ButtonLink, Skeleton } from "@/components/ui";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { getNotifications } from "@/lib/data/notifications";
 import { getFavoriteColorHex } from "@/lib/data/players";
-import { getCurrentUser, isAdmin } from "@/lib/session";
+import { canUseInstagram, getCurrentUser, isAdmin } from "@/lib/session";
 import { cn } from "@/lib/cn";
 import { navItemClass } from "./navStyles";
 import { t } from "@/i18n";
@@ -39,6 +39,18 @@ export async function UserMenu() {
           className="max-sm:hidden"
         >
           <Shield />
+        </ButtonLink>
+      )}
+      {!isAdmin(user) && canUseInstagram(user) && (
+        <ButtonLink
+          href="/admin/instagram"
+          variant="inverse"
+          size="icon"
+          aria-label={t.layout.instagram}
+          title={t.layout.instagram}
+          className="max-sm:hidden"
+        >
+          <Megaphone />
         </ButtonLink>
       )}
       <NotificationBell initial={notifications} />
@@ -75,6 +87,11 @@ export async function MobileUserLinks() {
       {isAdmin(user) && (
         <Link href="/admin" className={navItemClass()}>
           <Shield /> {t.layout.admin}
+        </Link>
+      )}
+      {!isAdmin(user) && canUseInstagram(user) && (
+        <Link href="/admin/instagram" className={navItemClass()}>
+          <Megaphone /> {t.layout.instagram}
         </Link>
       )}
       <form action={signOut}>

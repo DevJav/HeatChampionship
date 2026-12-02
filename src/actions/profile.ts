@@ -10,6 +10,7 @@ import { auth, PASSWORD_MIN } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { newEmailToken, sendWelcome } from "@/lib/email/send";
 import { EMAIL_TOPICS, serializeTopics } from "@/lib/email/topics";
+import { parseAvatarCrop } from "@/lib/avatar-crop";
 import { formValues, optionalText, parseForm, type FormState } from "@/lib/forms";
 import { requireUser, type CurrentUser } from "@/lib/session";
 import { deleteStoredAvatar, storeAvatar, storedPathFromUrl, UploadError } from "@/lib/uploads";
@@ -36,10 +37,10 @@ function pickedFile(formData: FormData, name: string) {
 }
 
 /** Store a new profile picture and delete the old one. Returns an error message, or null on success. */
-async function replaceAvatar(user: CurrentUser, file: File) {
+async function replaceAvatar(user: CurrentUser, file: File, formData: FormData) {
   let storedPath: string;
   try {
-    storedPath = await storeAvatar(user.id, file);
+    storedPath = await storeAvatar(user.id, file, parseAvatarCrop(formData));
   } catch (error) {
     if (error instanceof UploadError) return error.message;
     throw error;
@@ -107,7 +108,7 @@ export async function uploadAvatar(_prev: FormState, formData: FormData): Promis
   const file = pickedFile(formData, "avatar");
   if (!file) return { error: t.forms.uploads.chooseImage };
 
-  const error = await replaceAvatar(user, file);
+  const error = await replaceAvatar(user, file, formData);
   if (error) return { error };
   refresh();
   return { message: t.profile.photoUpdated };
@@ -127,7 +128,7 @@ export async function completeProfileSetup(_prev: FormState, formData: FormData)
   }
   const file = pickedFile(formData, "avatar");
   if (file) {
-    const error = await replaceAvatar(user, file);
+    const error = await replaceAvatar(user, file, formData);
     if (error) return { fieldErrors: { avatar: error }, values: formValues(formData) };
   }
   await db.user.update({ where: { id: user.id }, data: parsed.data });

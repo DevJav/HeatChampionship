@@ -6,6 +6,11 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-02
+
+### Added
+- **Frame your profile photo:** after choosing a photo, drag it and zoom in to pick exactly the square you want as your avatar, both on **My profile** and on the welcome step after signing up.
+
 ## [1.20.3] - 2026-11-30
 
 ### Changed
@@ -287,7 +292,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...HEAD
+[1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3
 [1.20.1]: https://github.com/DevJav/HeatChampionship/compare/v1.20.0...v1.20.1
 [1.20.0]: https://github.com/DevJav/HeatChampionship/compare/v1.19.0...v1.20.0

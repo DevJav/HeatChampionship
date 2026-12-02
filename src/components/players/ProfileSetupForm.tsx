@@ -7,6 +7,7 @@ import { Alert, Avatar, ButtonLink, Field, Input, SubmitButton, Textarea } from 
 import { cn } from "@/lib/cn";
 import { needsOutline } from "@/lib/colors";
 import { t } from "@/i18n";
+import { AvatarCropper } from "./AvatarCropper";
 
 type ProfileSetupFormProps = {
   profile: { name: string; image: string | null; bio: string | null; favoriteColorId: string | null };
@@ -16,7 +17,7 @@ type ProfileSetupFormProps = {
 const swatchClass =
   "flex size-9 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-surface transition-shadow has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-fg";
 
-/** Welcome step after sign-up: photo, favorite color and bio, with a live preview of the avatar. */
+/** Welcome step after sign-up: photo (cropped right here), favorite color and bio, with a live preview of the avatar. */
 export function ProfileSetupForm({ profile, colors }: ProfileSetupFormProps) {
   const [state, action] = useActionState(completeProfileSetup, {});
   const errors = state.fieldErrors ?? {};
@@ -43,8 +44,13 @@ export function ProfileSetupForm({ profile, colors }: ProfileSetupFormProps) {
     <form action={action} className="flex flex-col gap-5">
       {state.error && <Alert tone="danger">{state.error}</Alert>}
 
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <Avatar name={profile.name} src={preview ?? profile.image} color={color?.hex} size="xl" />
+      {/* Stacked while cropping: the cropper needs the card's full width */}
+      <div className={cn("flex flex-col items-center gap-4", !preview && "sm:flex-row")}>
+        {preview ? (
+          <AvatarCropper key={preview} src={preview} />
+        ) : (
+          <Avatar name={profile.name} src={profile.image} color={color?.hex} size="xl" />
+        )}
         <Field
           label={t.profile.photo}
           htmlFor="avatar"

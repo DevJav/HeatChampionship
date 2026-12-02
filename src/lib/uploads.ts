@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { cropRegion, type AvatarCrop } from "./avatar-crop";
 import { largeAvatar } from "./avatars";
 import { t } from "@/i18n";
 
@@ -65,9 +66,10 @@ export async function storeRacePhoto(raceId: string, file: File) {
 
 /**
  * Store a profile picture as a 256px square WebP, plus a 1024px one to open it up.
+ * `crop` is the square the driver picked; without one the middle of the photo is used.
  * Returns the path of the small one, relative to UPLOAD_DIR.
  */
-export async function storeAvatar(userId: string, file: File) {
+export async function storeAvatar(userId: string, file: File, crop: AvatarCrop | null = null) {
   if (!file.type.startsWith("image/")) throw new UploadError(t.forms.uploads.notAnImage);
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError(t.forms.uploads.tooBig);
 
@@ -77,7 +79,14 @@ export async function storeAvatar(userId: string, file: File) {
   await mkdir(path.dirname(absolute), { recursive: true });
 
   try {
-    const image = sharp(Buffer.from(await file.arrayBuffer())).rotate();
+    const input = Buffer.from(await file.arrayBuffer());
+    // rotate() turns phone photos upright first, so the crop matches what the cropper showed
+    const image = sharp(input).rotate();
+    if (crop) {
+      const { width = 0, height = 0, orientation = 1 } = await sharp(input).metadata();
+      const sideways = orientation >= 5; // EXIF orientations 5–8 swap width and height
+      image.extract(cropRegion(crop, sideways ? height : width, sideways ? width : height));
+    }
     const [avatar, full] = await Promise.all([
       image.clone().resize(256, 256, { fit: "cover" }).webp({ quality: 85 }).toBuffer(),
       image.clone().resize(1024, 1024, { fit: "cover" }).webp({ quality: 82 }).toBuffer(),

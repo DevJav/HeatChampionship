@@ -6,6 +6,11 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-03
+
+### Fixed
+- **Podium:** when a name runs onto two lines, that card no longer grows: third place no longer stands higher than second, on the site or on Instagram.
+
 ## [1.23.0] - 2026-12-03
 
 ### Added
@@ -310,7 +315,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...HEAD
+[1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0

@@ -6,6 +6,11 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.23.1] - 2026-12-03
+
+### Arreglos
+- **Podio:** si un nombre ocupa dos líneas, su cromo ya no crece, y el tercero ya no queda más alto que el segundo, ni en la web ni en Instagram.
+
 ## [1.23.0] - 2026-12-03
 
 ### Nuevo
@@ -310,7 +315,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...HEAD
+[1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0

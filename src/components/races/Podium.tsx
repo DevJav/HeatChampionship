@@ -103,7 +103,9 @@ export function Podium({ results }: { results: RaceResultDetail[] }) {
                   className={cn(
                     "pr-[0.14em] font-display font-bold uppercase italic [overflow-wrap:break-word] hyphens-auto",
                     winner ? "text-sm @md:text-lg" : "text-xs @md:text-base",
-                    "leading-tight",
+                    // Always two lines tall (longer names are cut): a name that wraps mustn't make
+                    // its card taller, or 3rd could stand higher than 2nd
+                    "line-clamp-2 min-h-[2.5em] leading-tight",
                   )}
                 >
                   {result.user.name}

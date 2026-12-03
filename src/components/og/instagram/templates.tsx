@@ -177,6 +177,7 @@ function Podium({ places, width }: { places: PodiumPlace[]; width: number }) {
         const winner = p.place === 1;
         const number = winner ? 84 : 68;
         const suffix = t.common.ordinal(p.place).slice(String(p.place).length);
+        const nameBox = Math.ceil((winner ? 44 : 38) * 1.05 * 2);
         return (
           <div
             key={p.id}
@@ -209,7 +210,10 @@ function Podium({ places, width }: { places: PodiumPlace[]; width: number }) {
               <Helmet name={p.name} color={p.color} size={inner} />
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "14px 18px 16px", background: "linear-gradient(180deg, #2c2d32 0%, #111214 50%, #000 100%)" }}>
-              <div style={{ ...TITLE, fontSize: fit(p.name, [[10, winner ? 44 : 38], [14, winner ? 38 : 32]], winner ? 32 : 27), lineHeight: 1.05 }}>{clip(p.name, 22)}</div>
+              {/* Two lines tall at the largest size whatever the name, so 2nd and 3rd stay the same height */}
+              <div style={{ display: "flex", alignItems: "flex-start", flexShrink: 0, height: nameBox, minHeight: nameBox, maxHeight: nameBox, overflow: "hidden" }}>
+                <div style={{ ...TITLE, fontSize: fit(p.name, [[10, winner ? 44 : 38], [14, winner ? 38 : 32]], winner ? 32 : 27), lineHeight: 1.05 }}>{clip(p.name, 22)}</div>
+              </div>
               <div style={{ display: "flex", fontSize: winner ? 34 : 30, fontWeight: 700, fontStyle: "italic", color: MEDAL_EDGE[index] }}>{text.points(p.points)}</div>
             </div>
           </div>

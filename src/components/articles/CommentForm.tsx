@@ -67,7 +67,7 @@ export function CommentForm({
         placeholder={parentId ? t.articles.commentList.replyPlaceholder : t.articles.commentList.commentPlaceholder}
         defaultValue={state.values?.body ?? initialText}
       />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         {error ? (
           <p className="text-xs text-danger" role="alert">
             {error}
@@ -75,7 +75,7 @@ export function CommentForm({
         ) : (
           <p className="text-xs text-fg-subtle">{t.articles.commentList.formattingHint}</p>
         )}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
           {asOrganization && (
             <Checkbox
               id={organizationId}

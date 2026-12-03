@@ -139,67 +139,82 @@ function rowHeight(format: IgFormat, rows: number, reserved: number) {
   return Math.max(48, Math.min(96, Math.floor(free / Math.max(rows, 1)) - 6));
 }
 
-/** Podium step colours, top to bottom, for a lit-from-above block. */
-const STEP_SHADE = ["#7a5a06", "#5f636b", "#5e3412"];
+/** Brushed-metal band behind the place number, like the site's podium: light at the top, darker at the bottom. */
+const MEDAL_BAND = [
+  "linear-gradient(180deg, #f7e08a 0%, #d4a017 45%, #a67c0e 100%)",
+  "linear-gradient(180deg, #f1f2f4 0%, #9ca3af 50%, #6b7280 100%)",
+  "linear-gradient(180deg, #e2a877 0%, #b0703c 50%, #7a4620 100%)",
+];
+const MEDAL_EDGE = ["#d4a017", "#9ca3af", "#b0703c"];
+const MEDAL_INK = ["#2a1f00", "#16181b", "#fff"];
+const MEDAL_ENGRAVE = ["0 2px 0 rgba(255,255,255,0.45)", "0 2px 0 rgba(255,255,255,0.55)", "0 2px 2px rgba(0,0,0,0.45)"];
 
-/** Picture and step sizes for 1st, 2nd and 3rd. */
-const PODIUM_SIZES: Record<IgFormat, { picture: number[]; step: number[] }> = {
-  post: { picture: [230, 180, 180], step: [250, 180, 125] },
-  historia: { picture: [270, 215, 215], step: [380, 280, 200] },
-};
+/** Card widths for 1st, 2nd and 3rd: the winner's card is a little wider (1.15 : 1 : 1), like on the site. */
+const PODIUM_GAP = 22;
+function podiumWidths(width: number) {
+  const unit = (width - PODIUM_GAP * 2) / 3.15;
+  return [Math.floor(unit * 1.15), Math.floor(unit), Math.floor(unit)];
+}
 
 type PodiumPlace = { id: string; place: number; name: string; color: string | null; photo: string | null; points: number };
 
-/** A real podium: 2nd, 1st and 3rd on steps of different heights, each driver standing on theirs. */
-function Podium({ format, places, width }: { format: IgFormat; places: PodiumPlace[]; width: number }) {
-  const gap = 22;
-  const column = Math.floor((width - gap * 2) / 3);
-  const { picture, step } = PODIUM_SIZES[format];
+/**
+ * The site's podium (src/components/races/Podium.tsx): three trading cards, 2nd,
+ * 1st and 3rd, the winner raised. Each has a metal band with the place, the
+ * driver's photo and a dark footer with the name and points.
+ */
+function Podium({ places, width }: { places: PodiumPlace[]; width: number }) {
+  const widths = podiumWidths(width);
   // Olympic order: second on the left, winner in the middle, third on the right
   const order = [places[1], places[0], places[2]];
   return (
-    <div style={{ display: "flex", alignItems: "flex-end", gap }}>
-      {order.map((p, i) =>
-        p ? (
-          <div key={p.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: column }}>
-            <DriverPicture name={p.name} photo={p.photo} color={p.color} size={picture[p.place - 1]} />
-            <div
-              style={{
-                ...TITLE,
-                justifyContent: "center",
-                textAlign: "center",
-                width: column,
-                marginTop: 14,
-                fontSize: fit(p.name, [[8, p.place === 1 ? 58 : 48], [12, p.place === 1 ? 48 : 40]], p.place === 1 ? 40 : 34),
-                textShadow: "0 2px 12px rgba(0,0,0,0.7)",
-              }}
-            >
-              {clip(p.name, 22)}
-            </div>
-            <div style={{ display: "flex", margin: "6px 0 12px", fontSize: p.place === 1 ? 38 : 32, fontWeight: 700, fontStyle: "italic", color: PODIUM[p.place - 1] }}>{text.points(p.points)}</div>
-            {/* The step: a lighter top face, then the block, darker towards the floor */}
-            <div style={{ display: "flex", flexDirection: "column", width: column }}>
-              <div style={{ display: "flex", height: 16, background: "rgba(255,255,255,0.55)", transform: "skewX(-12deg)" }} />
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: column,
-                  height: step[p.place - 1],
-                  background: `linear-gradient(180deg, ${PODIUM[p.place - 1]} 0%, ${STEP_SHADE[p.place - 1]} 100%)`,
-                  borderLeft: "1px solid rgba(255,255,255,0.35)",
-                  borderRight: "1px solid rgba(0,0,0,0.4)",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "center", width: column, paddingRight: p.place === 1 ? 36 : 8 /* the italic "1" sits right of its slot */, textAlign: "center", fontSize: Math.min(150, Math.round(step[p.place - 1] * 0.62)), fontWeight: 700, fontStyle: "italic", lineHeight: 1, color: p.place < 3 ? "#111" : "#fff" }}>{p.place}</div>
+    <div style={{ display: "flex", alignItems: "flex-end", gap: PODIUM_GAP }}>
+      {order.map((p, i) => {
+        if (!p) return <div key={`empty-${i}`} style={{ display: "flex", width: widths[i === 1 ? 0 : 1] }} />;
+        const index = p.place - 1;
+        const column = widths[index];
+        const inner = column - 8; // inside the 4px medal border
+        const winner = p.place === 1;
+        const number = winner ? 84 : 68;
+        const suffix = t.common.ordinal(p.place).slice(String(p.place).length);
+        return (
+          <div
+            key={p.id}
+            style={{ display: "flex", flexDirection: "column", width: column, border: `4px solid ${MEDAL_EDGE[index]}`, marginBottom: winner ? 36 : 0, boxShadow: "0 12px 30px rgba(0,0,0,0.45)" }}
+          >
+            {/* Only the number is centred; the ordinal mark hangs off its right */}
+            <div style={{ display: "flex", justifyContent: "center", padding: "10px 0 12px", background: MEDAL_BAND[index], color: MEDAL_INK[index], textShadow: MEDAL_ENGRAVE[index], borderBottom: "2px solid rgba(0,0,0,0.25)" }}>
+              <div style={{ display: "flex", position: "relative", fontSize: number, fontWeight: 700, fontStyle: "normal", lineHeight: 1 }}>
+                {p.place}
+                <div
+                  style={{
+                    display: "flex",
+                    position: "absolute",
+                    top: number * 0.06,
+                    left: "100%",
+                    marginLeft: 3,
+                    fontSize: Math.round(number * 0.45),
+                    ...(suffix === "º" && { borderBottom: `${Math.max(2, Math.round(number * 0.05))}px solid ${MEDAL_INK[index]}`, lineHeight: 0.9 }),
+                  }}
+                >
+                  {/* Spanish º drawn as a small underlined "o", as on the site */}
+                  {suffix === "º" ? "o" : suffix}
+                </div>
               </div>
             </div>
+            {p.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>
+              <img src={p.photo} width={inner} height={inner} style={{ objectFit: "cover" }} alt="" />
+            ) : (
+              <Helmet name={p.name} color={p.color} size={inner} />
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "14px 18px 16px", background: "linear-gradient(180deg, #2c2d32 0%, #111214 50%, #000 100%)" }}>
+              <div style={{ ...TITLE, fontSize: fit(p.name, [[10, winner ? 44 : 38], [14, winner ? 38 : 32]], winner ? 32 : 27), lineHeight: 1.05 }}>{clip(p.name, 22)}</div>
+              <div style={{ display: "flex", fontSize: winner ? 34 : 30, fontWeight: 700, fontStyle: "italic", color: MEDAL_EDGE[index] }}>{text.points(p.points)}</div>
+            </div>
           </div>
-        ) : (
-          <div key={`empty-${i}`} style={{ display: "flex", width: column }} />
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -327,7 +342,8 @@ async function results(params: IgParams): Promise<IgImage | null> {
 
   const { width, height } = igLayout(formato);
   const top3 = rows.slice(0, 3);
-  const pictures = await Promise.all(top3.map((r, i) => avatarDataUri(r.user.image, PODIUM_SIZES[formato].picture[i], PODIUM_SIZES[formato].picture[i])));
+  const sizes = podiumWidths(contentWidth).map((w) => w - 8);
+  const pictures = await Promise.all(top3.map((r, i) => avatarDataUri(r.user.image, sizes[i], sizes[i])));
   return {
     subject: race.track.name,
     element: (
@@ -335,7 +351,6 @@ async function results(params: IgParams): Promise<IgImage | null> {
         {header}
         <Kicker>{text.results}</Kicker>
         <Podium
-          format={formato}
           places={top3.map((r, i) => ({ id: r.id, place: i + 1, name: r.user.name, color: color(r), photo: pictures[i], points: r.points }))}
           width={contentWidth}
         />
@@ -378,7 +393,7 @@ async function standings({ formato, carrera }: IgParams): Promise<IgImage | null
                 height={height}
                 sub={
                   move ? (
-                    <div style={{ display: "flex", fontSize: Math.round(height * 0.36), fontWeight: 700, color: move > 0 ? "#22c55e" : "#ef4444" }}>
+                    <div style={{ display: "flex", fontSize: Math.round(height * 0.36), fontWeight: 700, fontStyle: "italic", color: move > 0 ? "#22c55e" : "#ef4444" }}>
                       {move > 0 ? `▲${move}` : `▼${-move}`}
                     </div>
                   ) : undefined

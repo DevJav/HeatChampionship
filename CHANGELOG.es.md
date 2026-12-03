@@ -6,12 +6,18 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.23.0] - 2026-12-03
+
 ### Nuevo
 - **Instagram — presentación de piloto:** elige el **Diseño** (foto a toda página, cromo o el color del piloto con una polaroid) y marca **Ocultar resultados** para publicar solo la foto, el nombre y la biografía.
 - **Instagram — resultados:** elige el **Fondo del podio**: cualquiera de las fotos que subieron los pilotos, la bandera del circuito o una imagen tuya.
 
 ### Cambios
-- **Instagram — resultados:** la primera diapositiva es ahora un podio de verdad, con segundo, primero y tercero subidos a escalones de distinta altura.
+- **Instagram — resultados:** la primera diapositiva lleva el mismo podio nuevo que la web: segundo, primero y tercero en cromos, con el ganador más alto.
+- **Nuevo podio:** el podio de la portada, de cada carrera y de los artículos es ahora de tres cromos con la foto de perfil de cada piloto y una cinta metalizada de oro, plata o bronce. Si sales con el casco por defecto, es buen momento para subir una foto.
+
+### Arreglos
+- **Comentarios en el móvil:** con la casilla **Publicar como Comité Organizador** visible, la página ya no se desplaza hacia los lados; los botones bajan a otra línea cuando no caben.
 
 ## [1.22.0] - 2026-12-02
 
@@ -304,7 +310,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3

@@ -6,12 +6,18 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-03
+
 ### Added
 - **Instagram — driver intro:** pick a **Design** (full-page photo, trading card or the driver's colour with a polaroid) and tick **Hide results** to post just the photo, name and bio.
 - **Instagram — results:** choose the **Podium background**: any photo the drivers uploaded, the track's flag or an image of your own.
 
 ### Changed
-- **Instagram — results:** the first slide is now a real podium, with second, first and third standing on steps of different heights.
+- **Instagram — results:** the first slide shows the same new podium as the site: second, first and third as trading cards, the winner raised.
+- **New podium:** the podium on the home page, on each race and in articles is now three trading cards with each driver's profile photo under a brushed gold, silver or bronze band. If you still show the default helmet, now is a good time to upload a photo.
+
+### Fixed
+- **Comments on mobile:** with the **Post as Comité Organizador** box showing, the page no longer scrolls sideways; the buttons drop to a new line when they don't fit.
 
 ## [1.22.0] - 2026-12-02
 
@@ -304,7 +310,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/DevJav/HeatChampionship/compare/v1.20.3...v1.21.0
 [1.20.3]: https://github.com/DevJav/HeatChampionship/compare/v1.20.1...v1.20.3

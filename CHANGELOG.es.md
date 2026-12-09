@@ -6,6 +6,12 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+### Cambios
+- **Carreras:** cada carrera de la lista muestra un pequeño dibujo del trazado de su circuito, y la cabecera de la página de cada carrera lo muestra en grande, sobre la bandera.
+- **Cabecera de la carrera:** los botones se agrupan en menús para que no se amontonen, sobre todo en el móvil: **Compartir** (WhatsApp, copiar enlace), **Calendario** (Apple, Outlook o Android, o Google Calendar) y, para la organización, **Gestionar** (editar, anotar carrera, resultados, datos para crónica).
+- **Parrilla de salida:** la parrilla de las próximas carreras ahora se llama **Parrilla de salida** y los pilotos salen ya en su orden de salida, con parrilla invertida según el campeonato: el líder sale el último y quien aún no ha corrido esta temporada sale delante. Junto a cada piloto se ven sus puntos en el campeonato. En la primera carrera de la temporada sigue el orden de inscripción.
+- **Parrilla de salida** (anotar carrera): la parrilla ya viene en ese mismo orden invertido del campeonato. Puedes seguir moviendo pilotos o usar **Sorteo**.
+
 ## [1.23.2] - 2026-12-09
 
 ### Arreglos

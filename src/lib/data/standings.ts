@@ -47,3 +47,13 @@ export async function getSeasonStandings(seasonId: string, { throughRound }: { t
 }
 
 export type SeasonStandings = Awaited<ReturnType<typeof getSeasonStandings>>;
+
+/** The championship table going into a round (finished races before it), leader first. */
+export async function getStandingsBefore(seasonId: string, round: number) {
+  await connection();
+  const races = await db.race.findMany({
+    where: { seasonId, status: "FINISHED", round: { lt: round } },
+    select: { id: true, round: true, results: { select: { userId: true, position: true, points: true } } },
+  });
+  return computeStandings(races).map(({ userId, rank, points }) => ({ userId, rank, points }));
+}

@@ -19,6 +19,7 @@ export { Checkbox, Field, Input, Label, Select, Textarea } from "./Form";
 export { Container, PageHeader, Section } from "./Layout";
 export { LinkTabs } from "./LinkTabs";
 export type { LinkTabItem } from "./LinkTabs";
+export { Menu } from "./Menu";
 export { Modal } from "./Modal";
 export { SegmentDisplay } from "./SegmentDisplay";
 export { Skeleton } from "./Skeleton";

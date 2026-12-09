@@ -9,13 +9,15 @@ import { DriverName } from "@/components/domain/DriverName";
 import { PositionBadge } from "@/components/domain/PositionBadge";
 import { RaceStatusBadge } from "@/components/domain/RaceStatusBadge";
 import { SeatsMeter } from "@/components/domain/SeatsMeter";
+import { TrackOutline } from "@/components/race-log/TrackOutline";
 import { t } from "@/i18n";
 
 /**
  * One race in the list, as a full-width timing row: date block, track, and
- * the podium (finished) or the seats (upcoming). The whole row links to the race.
+ * the podium (finished) or the seats (upcoming), and the track's layout when
+ * `showLayout` (off where every row is the same track). The whole row links to the race.
  */
-export function RaceRow({ race }: { race: RaceListItem }) {
+export function RaceRow({ race, showLayout = true }: { race: RaceListItem; showLayout?: boolean }) {
   const date = dateParts(race.scheduledAt);
   const finished = race.status === "FINISHED";
 
@@ -23,7 +25,10 @@ export function RaceRow({ race }: { race: RaceListItem }) {
     <li>
       <Link
         href={`/carreras/${race.id}`}
-        className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 bg-surface p-3 surface-panel clip-chamfer transition-colors hover:bg-surface-2 sm:gap-x-6 sm:p-4 lg:grid-cols-[auto_1fr_auto_auto]"
+        className={cn(
+          "group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 bg-surface p-3 surface-panel clip-chamfer transition-colors hover:bg-surface-2 sm:gap-x-6 sm:p-4 lg:grid-cols-[auto_1fr_auto_auto]",
+          showLayout && "grid-cols-[auto_1fr_auto_auto] lg:grid-cols-[auto_1fr_auto_auto_auto]",
+        )}
       >
         {/* Date block */}
         <span className="flex w-16 flex-col items-center surface-bar border-b-2 border-primary py-1.5 text-bar-fg">
@@ -64,7 +69,8 @@ export function RaceRow({ race }: { race: RaceListItem }) {
         {/* Podium or seats: own row on small screens */}
         <span
           className={cn(
-            "col-span-3 flex lg:col-span-1",
+            "flex lg:col-span-1",
+            showLayout ? "col-span-4" : "col-span-3",
             finished ? "flex-wrap gap-x-5 gap-y-1.5" : "items-center",
           )}
         >
@@ -89,9 +95,19 @@ export function RaceRow({ race }: { race: RaceListItem }) {
           )}
         </span>
 
+        {/* Track layout: next to the track name on small screens */}
+        {showLayout && (
+          <span className="flex h-12 w-16 items-center justify-center max-lg:col-start-3 max-lg:row-start-1 sm:h-14 sm:w-20">
+            <TrackOutline track={race.track.slug} className="max-h-full max-w-full transition-colors group-hover:text-fg" />
+          </span>
+        )}
+
         <ChevronRight
           aria-hidden
-          className="size-5 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary max-lg:col-start-3 max-lg:row-start-1"
+          className={cn(
+            "size-5 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary max-lg:row-start-1",
+            showLayout ? "max-lg:col-start-4" : "max-lg:col-start-3",
+          )}
         />
       </Link>
     </li>

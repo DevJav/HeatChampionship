@@ -104,7 +104,7 @@ export const es = {
     podium: "Podio",
     raceResults: "Clasificación de la carrera",
     achievementsUnlocked: "Logros desbloqueados",
-    grid: "Parrilla",
+    grid: "Parrilla de salida",
     signup: "Inscripción",
     nextRace: "Próxima carrera",
     viewGrid: "Ver parrilla",
@@ -193,6 +193,12 @@ export const es = {
       copied: "¡Copiado!",
       copy: "Copiar enlace",
       addToCalendar: "Añadir al calendario",
+      menu: "Compartir",
+      calendarMenu: "Calendario",
+      /** The .ics download, inside the calendar menu */
+      icsFile: "Apple, Outlook o Android",
+      /** Admin actions menu in the race header */
+      manage: "Gestionar",
       /** WhatsApp text for a finished race */
       won: (title: string, winner: string, others: string) => `🏆 ${title}: ganó ${winner}${others ? ` (${others})` : ""}.`,
       results: (url: string) => `Resultados: ${url}`,
@@ -1067,6 +1073,7 @@ export const es = {
     backToRace: "Volver a la carrera",
     setupTitle: "Parrilla de salida",
     setupDescription: "Ordena la parrilla (el primero sale en la pole) y elige el color de cada coche.",
+    setupReverseGrid: "Ya viene en parrilla invertida según el campeonato (el líder, el último).",
     shuffle: "Sorteo",
     moveUp: "Subir",
     moveDown: "Bajar",

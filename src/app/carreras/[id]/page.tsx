@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CalendarCheck, FileText, Flag, NotebookPen, Pencil } from "lucide-react";
+import { CalendarCheck, CalendarPlus, FileText, Flag, NotebookPen, Pencil, Settings, Share2 } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -14,6 +14,7 @@ import {
   CardTitle,
   ChequeredStrip,
   Container,
+  Menu,
   Skeleton,
   SpeedStripes,
 } from "@/components/ui";
@@ -37,6 +38,7 @@ import { ResultsTable } from "@/components/races/ResultsTable";
 import { CalendarButtons } from "@/components/races/CalendarButtons";
 import { ShareButtons } from "@/components/races/ShareButtons";
 import { TrackPreview } from "@/components/races/TrackPreview";
+import { TrackOutline } from "@/components/race-log/TrackOutline";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { raceCalendarEvent, raceShareText, whatsappUrl } from "@/lib/race-share";
 import { absoluteUrl } from "@/lib/site-url";
@@ -44,6 +46,7 @@ import { formatRaceDate } from "@/lib/format";
 import { hasTrackDrawing } from "@/lib/race-log/tracks";
 import { raceTitle } from "@/lib/races";
 import { getRace, type RaceDetail } from "@/lib/data/races";
+import { getStandingsBefore } from "@/lib/data/standings";
 import { getRaceResults, type RaceResultDetail } from "@/lib/data/results";
 import { racePhase } from "@/lib/registration-rules";
 import { getCurrentUser, isAdmin } from "@/lib/session";
@@ -76,6 +79,12 @@ function RaceHero({ race, admin, results }: { race: RaceDetail; admin: boolean; 
       ) : (
         <SpeedStripes className="absolute inset-y-0 right-0 w-1/2 opacity-80" />
       )}
+      {/* Track layout over the flag: a corner sketch on phones, large from sm up */}
+      <TrackOutline
+        track={race.track.slug}
+        weight={0.6}
+        className="pointer-events-none absolute top-5 right-5 h-16 w-24 text-white/85 drop-shadow-[0_2px_6px_rgb(0_0_0/0.6)] sm:top-1/2 sm:right-10 sm:h-3/4 sm:w-2/5 sm:-translate-y-1/2"
+      />
       <div className="relative flex flex-col items-start gap-3 px-6 py-8 sm:px-10">
         <div className="flex flex-wrap gap-2">
           <Badge tone="primary">{t.common.round(race.round)}</Badge>
@@ -88,40 +97,64 @@ function RaceHero({ race, admin, results }: { race: RaceDetail; admin: boolean; 
           </Link>
         </h1>
         <RaceMeta race={race} className="text-bar-fg/80" />
-        {race.status !== "DRAFT" && (
-          <div className="flex flex-wrap gap-2">
-            <ShareButtons whatsappHref={whatsappUrl(share)} url={url} />
-            {upcoming && race.dateTbd && (
-              <ButtonLink href="/carreras/fecha" variant="inverse" size="sm">
-                <CalendarCheck /> {t.datePoll.link}
-              </ButtonLink>
-            )}
-            {upcoming && !race.dateTbd && (
+        <div className="flex flex-wrap gap-2">
+          {race.status !== "DRAFT" && (
+            <Menu
+              label={
+                <>
+                  <Share2 /> {t.races.share.menu}
+                </>
+              }
+            >
+              <ShareButtons whatsappHref={whatsappUrl(share)} url={url} variant="ghost" />
+            </Menu>
+          )}
+          {race.status !== "DRAFT" && upcoming && !race.dateTbd && (
+            <Menu
+              label={
+                <>
+                  <CalendarPlus /> {t.races.share.calendarMenu}
+                </>
+              }
+            >
               <CalendarButtons
                 icsHref={`/carreras/${race.id}/calendario`}
                 googleHref={googleCalendarUrl(raceCalendarEvent(race, url))}
+                icsLabel={t.races.share.icsFile}
+                variant="ghost"
               />
-            )}
-          </div>
-        )}
-        {admin && (
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/admin/carreras/${race.id}`} variant="inverse" size="sm">
-              <Pencil /> {t.common.edit}
+            </Menu>
+          )}
+          {race.status !== "DRAFT" && upcoming && race.dateTbd && (
+            <ButtonLink href="/carreras/fecha" variant="inverse" size="sm">
+              <CalendarCheck /> {t.datePoll.link}
             </ButtonLink>
-            {hasTrackDrawing(race.track.slug) && (
-              <ButtonLink href={`/carreras/${race.id}/anotar`} variant="inverse" size="sm">
-                <NotebookPen /> {t.raceLog.recordRace}
+          )}
+          {admin && (
+            <Menu
+              label={
+                <>
+                  <Settings /> {t.races.share.manage}
+                </>
+              }
+            >
+              <ButtonLink href={`/admin/carreras/${race.id}`} variant="ghost" size="sm">
+                <Pencil /> {t.common.edit}
               </ButtonLink>
-            )}
-            <ButtonLink href={`/admin/carreras/${race.id}/resultados`} variant="inverse" size="sm">
-              <Flag /> {race.status === "FINISHED" ? t.races.editResults : t.races.results}
-            </ButtonLink>
-            <a href={`/carreras/${race.id}/cronica.md`} title={t.raceLog.dossierTitle} className={buttonVariants({ variant: "inverse", size: "sm" })}>
-              <FileText /> {t.raceLog.dossier}
-            </a>
-          </div>
-        )}
+              {hasTrackDrawing(race.track.slug) && (
+                <ButtonLink href={`/carreras/${race.id}/anotar`} variant="ghost" size="sm">
+                  <NotebookPen /> {t.raceLog.recordRace}
+                </ButtonLink>
+              )}
+              <ButtonLink href={`/admin/carreras/${race.id}/resultados`} variant="ghost" size="sm">
+                <Flag /> {race.status === "FINISHED" ? t.races.editResults : t.races.results}
+              </ButtonLink>
+              <a href={`/carreras/${race.id}/cronica.md`} title={t.raceLog.dossierTitle} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                <FileText /> {t.raceLog.dossier}
+              </a>
+            </Menu>
+          )}
+        </div>
       </div>
       <ChequeredStrip className="relative text-bar-fg/80" />
     </section>
@@ -200,6 +233,22 @@ async function FinishedRace({ race, results }: { race: RaceDetail; results: Race
   );
 }
 
+/** Starting grid: reverse championship order once the season has results, sign-up order before that. */
+async function GridCard({ race }: { race: RaceDetail }) {
+  const standings = await getStandingsBefore(race.seasonId, race.round);
+  const reversed = standings.length > 0 ? standings : undefined;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.races.grid}</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <EntryList entrants={race.registrations} maxPlayers={race.maxPlayers} standings={reversed} />
+      </CardBody>
+    </Card>
+  );
+}
+
 function UpcomingRace({ race }: { race: RaceDetail }) {
   const started = racePhase(race) === "AWAITING_RESULTS";
   const driverIds = race.registrations.map((r) => r.user.id);
@@ -211,14 +260,9 @@ function UpcomingRace({ race }: { race: RaceDetail }) {
       </Suspense>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.races.grid}</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <EntryList entrants={race.registrations} maxPlayers={race.maxPlayers} />
-            </CardBody>
-          </Card>
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+            <GridCard race={race} />
+          </Suspense>
           {!started && (
             <Suspense>
               <RaceChancesCard race={race} />

@@ -60,7 +60,7 @@ async function TrackRecords({ track }: { track: Track }) {
         <Section title={t.tracks.upcoming}>
           <ol className="flex flex-col gap-3">
             {upcoming.map((race) => (
-              <RaceRow key={race.id} race={race} />
+              <RaceRow key={race.id} race={race} showLayout={false} />
             ))}
           </ol>
         </Section>

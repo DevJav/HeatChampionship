@@ -10,7 +10,7 @@ type ShareButtonsProps = {
   whatsappHref: string;
   /** Absolute page URL for "copy link" */
   url: string;
-  variant?: "inverse" | "secondary";
+  variant?: "inverse" | "secondary" | "ghost";
 };
 
 /** Share a race: WhatsApp with a ready-made message, or copy the link. */

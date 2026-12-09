@@ -21,7 +21,7 @@ async function RecordRaceContent({ params }: PageProps<"/carreras/[id]/anotar">)
   await requireAdmin(`/carreras/${id}/anotar`);
   const data = await getRaceLogEditorData(id);
   if (!data) notFound();
-  const { race, drivers, carColors, log } = data;
+  const { race, drivers, reverseGrid, carColors, log } = data;
 
   let body: React.ReactNode;
   if (!hasTrackDrawing(race.track.slug)) {
@@ -42,6 +42,7 @@ async function RecordRaceContent({ params }: PageProps<"/carreras/[id]/anotar">)
         track={race.track.slug}
         laps={raceLaps(race) ?? undefined}
         drivers={drivers}
+        reverseGrid={reverseGrid}
         carColors={carColors}
         savedLog={log}
       />

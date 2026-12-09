@@ -6,6 +6,12 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+### Changed
+- **Races:** each race in the list shows a small drawing of its track layout, and the header of each race page shows it large, over the flag.
+- **Race header:** the buttons are grouped into menus, so the header stays tidy, above all on phones: **Share** (WhatsApp, copy link), **Calendar** (Apple, Outlook or Android, or Google Calendar) and, for organisers, **Manage** (edit, record the race, results, report data).
+- **Starting grid:** the grid of an upcoming race is now called **Starting grid** and lists the drivers in their starting order, a reverse grid by championship position: the leader starts last, and drivers who haven't raced yet this season start at the front. Each driver's championship points are shown next to their name. In a season's first race the order is still the sign-up order.
+- **Starting grid** (race log): the grid starts out in that same reverse championship order. You can still reorder it or use **Draw**.
+
 ## [1.23.2] - 2026-12-09
 
 ### Fixed

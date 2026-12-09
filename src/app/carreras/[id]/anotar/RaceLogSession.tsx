@@ -18,8 +18,10 @@ type RaceLogSessionProps = {
   raceId: string;
   track: string;
   laps?: number;
-  /** Confirmed drivers, in sign-up order */
+  /** Confirmed drivers, in default grid order */
   drivers: Driver[];
+  /** The default order is the reverse championship grid (not sign-up order) */
+  reverseGrid?: boolean;
   carColors: CarColor[];
   savedLog: RaceLogData | null;
 };
@@ -54,7 +56,7 @@ export function RaceLogSession(props: RaceLogSessionProps) {
   return useOnClient() ? <Session {...props} /> : <Skeleton className="h-[70dvh] w-full" />;
 }
 
-function Session({ raceId, track, laps, drivers, carColors, savedLog }: RaceLogSessionProps) {
+function Session({ raceId, track, laps, drivers, reverseGrid, carColors, savedLog }: RaceLogSessionProps) {
   const storageKey = `heat:race-log:${raceId}`;
   const [initial] = useState(() => {
     const local = readLocal(storageKey);
@@ -113,6 +115,7 @@ function Session({ raceId, track, laps, drivers, carColors, savedLog }: RaceLogS
     return (
       <GridSetup
         drivers={drivers}
+        reverseGrid={reverseGrid}
         carColors={carColors}
         onStart={(cars) => {
           const fresh = newRaceLog(track, drawing.layout.laps, cars);
@@ -238,7 +241,17 @@ function defaultColors(drivers: Driver[], carColors: CarColor[]) {
   );
 }
 
-function GridSetup({ drivers, carColors, onStart }: { drivers: Driver[]; carColors: CarColor[]; onStart: (cars: LogCar[]) => void }) {
+function GridSetup({
+  drivers,
+  reverseGrid,
+  carColors,
+  onStart,
+}: {
+  drivers: Driver[];
+  reverseGrid?: boolean;
+  carColors: CarColor[];
+  onStart: (cars: LogCar[]) => void;
+}) {
   const [order, setOrder] = useState(() => drivers.map((d) => d.id));
   const [colors, setColors] = useState(() => defaultColors(drivers, carColors));
   const byId = new Map(drivers.map((d) => [d.id, d]));
@@ -278,7 +291,10 @@ function GridSetup({ drivers, carColors, onStart }: { drivers: Driver[]; carColo
       <CardHeader>
         <div>
           <CardTitle>{t.raceLog.setupTitle}</CardTitle>
-          <CardDescription>{t.raceLog.setupDescription}</CardDescription>
+          <CardDescription>
+            {t.raceLog.setupDescription}
+            {reverseGrid && ` ${t.raceLog.setupReverseGrid}`}
+          </CardDescription>
         </div>
       </CardHeader>
       <CardBody className="px-0 py-0">

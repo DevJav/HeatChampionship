@@ -1,6 +1,7 @@
 import { Clock, Users } from "lucide-react";
 import type { Entrant } from "@/lib/data/races";
 import { formatShortDate } from "@/lib/format";
+import { reverseGrid, type GridStanding } from "@/lib/starting-grid";
 import { EmptyState } from "@/components/ui";
 import { DriverName } from "@/components/domain/DriverName";
 import { PositionBadge } from "@/components/domain/PositionBadge";
@@ -11,11 +12,17 @@ type EntryListProps = {
   maxPlayers: number;
   /** Rendered at the end of each row (e.g. admin remove button) */
   rowAction?: (entrant: Entrant) => React.ReactNode;
+  /**
+   * Championship table going into the race: confirmed drivers are then listed
+   * in reverse-grid order with their points. Sign-up order without it.
+   */
+  standings?: GridStanding[];
 };
 
 /** Confirmed drivers as a numbered grid, then the waitlist. */
-export function EntryList({ entrants, maxPlayers, rowAction }: EntryListProps) {
-  const confirmed = entrants.filter((e) => e.status === "CONFIRMED");
+export function EntryList({ entrants, maxPlayers, rowAction, standings }: EntryListProps) {
+  const signedUp = entrants.filter((e) => e.status === "CONFIRMED");
+  const confirmed = standings ? reverseGrid(signedUp, (e) => e.user.id, standings) : signedUp.map((driver) => ({ driver, standing: undefined }));
   const waitlist = entrants.filter((e) => e.status === "WAITLIST");
 
   if (entrants.length === 0) {
@@ -27,7 +34,7 @@ export function EntryList({ entrants, maxPlayers, rowAction }: EntryListProps) {
     <div className="@container flex flex-col gap-6">
       <ol className="grid gap-2 @lg:grid-cols-2">
         {Array.from({ length: maxPlayers }, (_, i) => {
-          const entrant = confirmed[i];
+          const { driver: entrant, standing } = confirmed[i] ?? {};
           return (
             <li key={entrant?.id ?? `empty-${i}`} className="flex items-center gap-3 bg-surface-2 py-1.5 pr-2 pl-1.5">
               <PositionBadge position={i + 1} size="sm" neutral />
@@ -39,6 +46,11 @@ export function EntryList({ entrants, maxPlayers, rowAction }: EntryListProps) {
                     color={entrant.user.favoriteColor?.hex}
                     className="flex-1"
                   />
+                  {standing && (
+                    <span className="shrink-0 font-display text-sm font-bold tabular-nums text-fg-muted">
+                      {standing.points} <span className="font-normal">{t.common.pts}</span>
+                    </span>
+                  )}
                   {rowAction?.(entrant)}
                 </>
               ) : (

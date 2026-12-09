@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { db } from "../db";
 import { parseRaceLog as parseLog, type DriverNames } from "../race-log/log";
+import { reverseGrid } from "../starting-grid";
+import { getStandingsBefore } from "./standings";
 
 async function namesOf(userIds: string[]): Promise<DriverNames> {
   const users = await db.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true } });
@@ -18,8 +20,8 @@ export async function getRaceLog(raceId: string) {
 
 /**
  * Everything the recorder page needs: the race and its track, the confirmed
- * drivers with their favourite colour (for the setup step), the colour
- * catalogue and the log so far.
+ * drivers with their favourite colour (for the setup step) in reverse
+ * championship order, the colour catalogue and the log so far.
  */
 export async function getRaceLogEditorData(raceId: string) {
   await connection();
@@ -44,13 +46,16 @@ export async function getRaceLogEditorData(raceId: string) {
     select: { id: true, name: true, hex: true },
   });
   const log = race.log ? parseLog(race.log.data) : null;
+  // Default starting grid: reverse championship order (sign-up order in the first race)
+  const standings = await getStandingsBefore(race.seasonId, race.round);
+  const grid = reverseGrid(race.registrations, (r) => r.user.id, standings);
   // Drivers in the log stay listed even if they withdrew afterwards
-  const drivers = new Map(race.registrations.map(({ user }) => [user.id, user]));
+  const drivers = new Map(grid.map(({ driver: { user } }) => [user.id, user]));
   const missing = log?.cars.map((c) => c.userId).filter((id) => !drivers.has(id)) ?? [];
   if (missing.length) {
     const users = await db.user.findMany({ where: { id: { in: missing } }, select: { id: true, name: true, favoriteColorId: true } });
     for (const user of users) drivers.set(user.id, user);
   }
 
-  return { race, drivers: [...drivers.values()], carColors, log };
+  return { race, drivers: [...drivers.values()], reverseGrid: standings.length > 0, carColors, log };
 }

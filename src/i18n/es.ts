@@ -897,6 +897,8 @@ export const es = {
       pickThree: "Elige un piloto para cada puesto.",
       different: "Elige tres pilotos distintos.",
       notEntered: "Solo puedes elegir pilotos confirmados en la carrera.",
+      failed: "No se ha podido guardar tu pronóstico. Revisa la conexión y vuelve a intentarlo.",
+      outdated: "La web se ha actualizado: recargando…",
     },
   },
 

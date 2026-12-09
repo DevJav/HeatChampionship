@@ -6,6 +6,11 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.23.2] - 2026-12-09
+
+### Arreglos
+- **Pronóstico de podio:** en la app instalada en Android, **Guardar** no hacía nada después de elegir los tres puestos. Ahora guarda, y si algo falla el diálogo te lo dice en vez de quedarse callado.
+
 ## [1.23.1] - 2026-12-03
 
 ### Arreglos
@@ -315,7 +320,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...HEAD
+[1.23.2]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0

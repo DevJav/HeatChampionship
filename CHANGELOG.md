@@ -6,6 +6,11 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.23.2] - 2026-12-09
+
+### Fixed
+- **Podium prediction:** in the app installed on Android, **Save** did nothing after picking all three places. It saves now, and if something goes wrong the dialog tells you instead of staying silent.
+
 ## [1.23.1] - 2026-12-03
 
 ### Fixed
@@ -315,7 +320,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...HEAD
+[1.23.2]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
 [1.22.0]: https://github.com/DevJav/HeatChampionship/compare/v1.21.0...v1.22.0

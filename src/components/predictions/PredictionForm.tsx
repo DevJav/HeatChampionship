@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { Target } from "lucide-react";
 import { savePrediction } from "@/actions/predictions";
 import { Alert, Button, Field, Modal, Select } from "@/components/ui";
@@ -21,6 +22,33 @@ export function PredictionForm({ raceId, drivers, current }: { raceId: string; d
     setOpen(true);
   };
 
+  // Saved from state with a plain click, not a native form submit: the Save
+  // button sits outside the form (in the dialog footer) and the installed
+  // Android app silently ignored it. Any failure now shows up in the dialog.
+  const save = () => {
+    if (pending) return;
+    if (picks.some((p) => !p)) return setError(t.predictions.errors.pickThree);
+    const data = new FormData();
+    data.set("raceId", raceId);
+    KEYS.forEach((key, i) => data.set(key, picks[i]));
+    setError(undefined);
+    startTransition(async () => {
+      try {
+        const result = await savePrediction({}, data);
+        setError(result.error);
+        if (!result.error) setOpen(false);
+      } catch (err) {
+        // The app was left open across a site update: its old code can't reach the new server
+        if (unstable_isUnrecognizedActionError(err)) {
+          setError(t.predictions.errors.outdated);
+          setTimeout(() => window.location.reload(), 1500);
+        } else {
+          setError(t.predictions.errors.failed);
+        }
+      }
+    });
+  };
+
   return (
     <>
       <Button size="sm" variant={current ? "secondary" : "primary"} onClick={show} className="self-start">
@@ -36,33 +64,24 @@ export function PredictionForm({ raceId, drivers, current }: { raceId: string; d
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t.forms.cancel}
             </Button>
-            <Button type="submit" form={`prediction-${raceId}`} loading={pending}>
+            <Button onClick={save} loading={pending}>
               <Target /> {t.predictions.submit}
             </Button>
           </>
         }
       >
         <form
-          id={`prediction-${raceId}`}
           onSubmit={(e) => {
             e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            startTransition(async () => {
-              const result = await savePrediction({}, data);
-              setError(result.error);
-              if (!result.error) setOpen(false);
-            });
+            save();
           }}
           className="flex flex-col gap-3"
         >
-          <input type="hidden" name="raceId" value={raceId} />
           {error && <Alert tone="danger">{error}</Alert>}
           {KEYS.map((key, i) => (
             <Field key={key} label={t.predictions.places[i]} htmlFor={`prediction-${key}`}>
               <Select
                 id={`prediction-${key}`}
-                name={key}
-                required
                 value={picks[i]}
                 onChange={(e) => setPicks((p) => p.map((v, j) => (j === i ? e.target.value : v)))}
               >

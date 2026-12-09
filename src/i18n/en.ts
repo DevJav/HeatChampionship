@@ -868,6 +868,8 @@ export const en: Dictionary = {
       pickThree: "Pick a driver for each place.",
       different: "Pick three different drivers.",
       notEntered: "You can only pick drivers confirmed for the race.",
+      failed: "Couldn't save your prediction. Check your connection and try again.",
+      outdated: "The site has been updated: reloading…",
     },
   },
 

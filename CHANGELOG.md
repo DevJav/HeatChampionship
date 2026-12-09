@@ -6,6 +6,8 @@ Versions are `MAJOR.MINOR.PATCH`: a new minor version brings new features, a pat
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-09
+
 ### Changed
 - **Races:** each race in the list shows a small drawing of its track layout, and the header of each race page shows it large, over the flag.
 - **Race header:** the buttons are grouped into menus, so the header stays tidy, above all on phones: **Share** (WhatsApp, copy link), **Calendar** (Apple, Outlook or Android, or Google Calendar) and, for organisers, **Manage** (edit, record the race, results, report data).
@@ -326,7 +328,8 @@ The first build.
 - Driver profiles with career numbers, form and race history.
 - Statistics: records, head-to-head, win rate by starting position, tracks, car colours and upgrade cards.
 
-[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...HEAD
+[Unreleased]: https://github.com/DevJav/HeatChampionship/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...v1.24.0
 [1.23.2]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0

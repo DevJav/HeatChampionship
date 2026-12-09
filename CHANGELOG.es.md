@@ -6,6 +6,8 @@ Las versiones son `MAYOR.MENOR.PARCHE`: una versión menor nueva trae funciones 
 
 ## [Sin publicar]
 
+## [1.24.0] - 2026-12-09
+
 ### Cambios
 - **Carreras:** cada carrera de la lista muestra un pequeño dibujo del trazado de su circuito, y la cabecera de la página de cada carrera lo muestra en grande, sobre la bandera.
 - **Cabecera de la carrera:** los botones se agrupan en menús para que no se amontonen, sobre todo en el móvil: **Compartir** (WhatsApp, copiar enlace), **Calendario** (Apple, Outlook o Android, o Google Calendar) y, para la organización, **Gestionar** (editar, anotar carrera, resultados, datos para crónica).
@@ -326,7 +328,8 @@ La primera versión.
 - Perfiles de piloto con números de carrera deportiva, forma e historial.
 - Estadísticas: récords, cara a cara, victorias por posición de salida, circuitos, colores de coche y cartas de mejora.
 
-[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...HEAD
+[Sin publicar]: https://github.com/DevJav/HeatChampionship/compare/v1.24.0...HEAD
+[1.24.0]: https://github.com/DevJav/HeatChampionship/compare/v1.23.2...v1.24.0
 [1.23.2]: https://github.com/DevJav/HeatChampionship/compare/v1.23.1...v1.23.2
 [1.23.1]: https://github.com/DevJav/HeatChampionship/compare/v1.23.0...v1.23.1
 [1.23.0]: https://github.com/DevJav/HeatChampionship/compare/v1.22.0...v1.23.0
